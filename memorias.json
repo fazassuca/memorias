@@ -1,5 +1,32 @@
 [
   {
+    "titulo": "Snapchat com Benja",
+    "ano": 2021,
+    "lugar": "João Pessoa",
+    "coords": [
+      -7.1216,
+      -34.882
+    ],
+    "tags": [
+      "#30 e pouco",
+      "família",
+      "jampa",
+      "benja"
+    ],
+    "imagens": [
+      "imagens/1796000084642-0-Captura_de_Tela_2021-02-12_a_s_19.03.02.jpg",
+      "imagens/1796000088340-1-Captura_de_Tela_2021-02-12_a_s_19.07.17.jpg",
+      "imagens/1796000090884-2-Captura_de_Tela_2021-02-20_a_s_13.05.02.jpg",
+      "imagens/1796000094482-3-Captura_de_Tela_2021-02-20_a_s_13.06.31.jpg",
+      "imagens/1796000097146-4-Captura_de_Tela_2021-02-20_a_s_13.20.10.jpg",
+      "imagens/1796000099891-5-Captura_de_Tela_2021-02-20_a_s_13.21.39.jpg",
+      "imagens/1796000102891-6-Captura_de_Tela_2021-02-20_a_s_14.29.21.jpg",
+      "imagens/1796000106032-7-Captura_de_Tela_2021-05-29_a_s_20.29.21.jpg",
+      "imagens/1796000108666-8-Snap_Camera_Photo.jpg"
+    ],
+    "texto": "Durante a pandemia de Covid-19, a gente morava num apartamento térreo no Bessa. Eu, Leca e Benja vivemos 2 anos enclausurados nesse espaço, mas a gente era privilegiado demais. Nas dinâmicas da casa, a gente sempre tentava experimentar coisas novas. Foi numa dessas que saiu essas brincadeiras com os filtros do Snapchat. Benja já estava com 7 anos, super criativo e inteligente. Eu amo o olhar dele super concentrado nas fotos, quase que como encarnando um personagem."
+  },
+  {
     "titulo": "Criatividade e Imaginação no IESP",
     "ano": 2014,
     "lugar": "Cabedelo",
