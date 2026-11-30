@@ -1,5 +1,25 @@
 [
   {
+    "titulo": "Imaginária na Av. Tabajaras",
+    "ano": 2013,
+    "lugar": "João Pessoa",
+    "coords": [
+      -7.1216,
+      -34.882
+    ],
+    "tags": [
+      "#30 e pouco",
+      "projeto pessoal",
+      "imaginária",
+      "jampa",
+      "design"
+    ],
+    "imagens": [
+      "imagens/1795999593037-0-10517964_1438304166430980_876688281_n.jpg"
+    ],
+    "texto": "Das aventuras que vivi na nova sede da Imaginária."
+  },
+  {
     "titulo": "Prêmio Criativo do Ano",
     "ano": 2015,
     "lugar": "João Pessoa",
