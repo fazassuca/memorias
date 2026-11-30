@@ -1,5 +1,24 @@
 [
   {
+    "titulo": "Valência",
+    "ano": 2009,
+    "lugar": "Valência",
+    "coords": [
+      39.4697,
+      -0.3763
+    ],
+    "tags": [
+      "20 e pouco",
+      "aventura",
+      "espanha"
+    ],
+    "imagens": [
+      "imagens/1796003582069-0-IMG_7764.jpg",
+      "imagens/1796003584064-1-IMG_7803.jpg"
+    ],
+    "texto": "Encontrei um e-mail antigo onde eu escrevia pra minha família:\n\nMeus lindos,\n\nacabo de chegar de viagem à cidade maravilhosa de Valencia. Ela fica mais ao sul de Barcelona (umas 4 horas de ônibus). A estrada é impecável, com vista para o mediterrâneo e toda aquela arquitetura de filmes europeus ahahhahaha. A cidade de Valencia é muito linda, pequena comparada com Barça, mas muito mais tranquila de viver. Existe um rio que passa pelo meio da cidade que foi desviado para outro lado e o governo construiu um sistema de praças e espaços culturais dentro de onde era o rio. São quase 5 quilometros de parques, fontes, playground (um inclusive vai em anexo que é todo feito como se fosse aquela cena das Viagens de Gulliver), campos de futebol, area para feiras e claro, a Cidade das Artes. Essa construção monstruosa desenhada pelo Calatrava, é um lance de tirar o fôlego. A Cidade das Artes são várias construções cercadas por umas piscinas de azul caribenho. Existe uma ópera (famosa por ser a segunda melhor acústica do mundo, perde só pra de Sydney), um museu, um cinema 3d (o prédio é em forma de olho), um terraço imenso e agora estão construindo uma arena para jogos de tênis e o escambau. O complexo é imenso e todo feito nessas estruturas que vocês vêem nas fotos. A night de Valencia é mais tranquila que a de Barça, mas tem um bairro divertidissimo chamado Carmen, onde tem de tudo. Ahhh.. e a praia... putz.. mergulhei no mediterraneo. O bicho é salgado pra caralho e muito frio, mas uma delicia. Tava um calor monstruoso."
+  },
+  {
     "titulo": "IPEI 1998",
     "ano": 1998,
     "lugar": "João Pessoa",
