@@ -1,5 +1,22 @@
 [
   {
+    "titulo": "IPEI 1998",
+    "ano": 1998,
+    "lugar": "João Pessoa",
+    "coords": [
+      -7.1216,
+      -34.882
+    ],
+    "tags": [
+      "10 e pouco",
+      "jampa"
+    ],
+    "imagens": [
+      "imagens/1796000997595-0-Captura_de_Tela_2026-04-19_a_s_12.43.33.jpg"
+    ],
+    "texto": "Eu fazia oitava série (atual nono ano) na escola que mudou minha vida e depois eu voltei pra mudar a vida de outras pessoas. Essa é a foto da formatura dessa turma."
+  },
+  {
     "titulo": "Snapchat com Benja",
     "ano": 2021,
     "lugar": "João Pessoa",
