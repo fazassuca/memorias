@@ -1,5 +1,25 @@
 [
   {
+    "titulo": "Costa Brava",
+    "ano": 2009,
+    "lugar": "Costa Brava",
+    "coords": [
+      41.7038,
+      2.9416
+    ],
+    "tags": [
+      "20 e pouco",
+      "aventura",
+      "catalúnia",
+      "espanha",
+      "lomo"
+    ],
+    "imagens": [
+      "imagens/1796074319991-0-3665976638_bb6e9ef763_c.jpg"
+    ],
+    "texto": "Trip pra Costa Brava"
+  },
+  {
     "titulo": "Valência",
     "ano": 2009,
     "lugar": "Valência",
