@@ -378,7 +378,7 @@ function construirIndicacoes() {
   });
 
   const lista = Array.from(agrupadas.values()).sort((a, b) =>
-    (a.nome || a.autor).localeCompare(b.nome || b.autor, "pt-BR")
+    (a.nome || a.autor).localeCompare(b.nome || b.autor, "pt-BR", { sensitivity: "base" })
   );
 
   if (!lista.length) {
@@ -388,7 +388,7 @@ function construirIndicacoes() {
 
   lista.forEach((ref) => {
     const card = document.createElement("article");
-    card.className = "reference-card";
+    card.className = `reference-card${ref.memorias.length === 1 ? " is-single" : ""}`;
 
     const info = document.createElement("div");
     info.className = "reference-info";
@@ -404,9 +404,16 @@ function construirIndicacoes() {
       btn.type = "button";
       btn.className = "reference-memory-btn";
       btn.textContent = `${mem.titulo} · ${mem.ano} →`;
-      btn.addEventListener("click", () => abrirMemoriaPorIndice(idx));
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        abrirMemoriaPorIndice(idx);
+      });
       links.appendChild(btn);
     });
+
+    if (ref.memorias.length === 1) {
+      card.addEventListener("click", () => abrirMemoriaPorIndice(ref.memorias[0].idx));
+    }
 
     card.appendChild(info);
     card.appendChild(links);
@@ -482,21 +489,14 @@ function estiloPinPorDecadas(itens) {
   const decadas = [...new Set(itens.map(({ mem }) => obterDecada(mem.ano)).filter(Boolean))].sort(
     (a, b) => a - b
   );
-  if (!decadas.length) {
-    return { background: "#1A1A1A", ring: "#1A1A1A", label: "" };
-  }
   if (decadas.length === 1) {
     const cor = corDaDecada(decadas[0]);
     return { background: cor, ring: cor, label: `${decadas[0]}s` };
   }
-  const passo = 100 / decadas.length;
-  const fatias = decadas
-    .map((d, i) => `${corDaDecada(d)} ${(i * passo).toFixed(1)}% ${((i + 1) * passo).toFixed(1)}%`)
-    .join(", ");
   return {
-    background: `conic-gradient(${fatias})`,
-    ring: corDaDecada(decadas[decadas.length - 1]),
-    label: decadas.map((d) => `${d}s`).join(", ")
+    background: "#1A1A1A",
+    ring: "#1A1A1A",
+    label: decadas.length > 1 ? decadas.map((d) => `${d}s`).join(", ") : ""
   };
 }
 
@@ -548,13 +548,17 @@ function atualizarPinsMapa() {
       iconAnchor: [metade, metade]
     });
 
-    const marker = L.marker(cluster.coords, { icon }).addTo(mapaLayerPins);
-    marker.on("add", () => {
+    const marker = L.marker(cluster.coords, { icon });
+    const aplicarCorPin = () => {
       const el = marker.getElement();
       if (!el) return;
-      el.style.background = estiloPin.background;
+      el.style.setProperty("background", estiloPin.background, "important");
+      el.style.setProperty("--pin-color", estiloPin.background);
       el.style.setProperty("--pin-ring", estiloPin.ring);
-    });
+    };
+    marker.on("add", aplicarCorPin);
+    marker.addTo(mapaLayerPins);
+    aplicarCorPin();
 
     const sufixoDecada = estiloPin.label ? ` · ${estiloPin.label}` : "";
     if (cluster.isCluster) {
