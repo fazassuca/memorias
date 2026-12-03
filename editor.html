@@ -11,13 +11,13 @@
       --muted: #6E6A63; --border: #E2DED5;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Manrope', sans-serif; background: var(--bg); color: var(--text); max-width: 980px; margin: 0 auto; padding: 3rem 1.5rem; }
+    body { font-family: 'Manrope', sans-serif; background: var(--bg); color: var(--text); max-width: 1020px; margin: 0 auto; padding: 3rem 1.5rem; }
     .hidden { display: none !important; }
     h1 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 3rem; margin-bottom: 0.4rem; }
     .subtitle { color: var(--muted); margin-bottom: 2rem; font-size: 0.9rem; }
     .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 2rem; }
-    .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 3rem; }
-    label { display: block; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 1rem 0 0.35rem; }
+    .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; }
+    label { display: block; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 1.1rem 0 0.35rem; }
     input, textarea { width: 100%; padding: 0.75rem; border: 1px solid var(--border); background: var(--card); font-family: inherit; font-size: 0.95rem; color: var(--text); }
     textarea { min-height: 150px; resize: vertical; line-height: 1.6; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -36,7 +36,6 @@
     .login-wrap { max-width: 420px; margin: 12vh auto; text-align: center; }
     .login-wrap input { text-align: center; margin-bottom: 0.85rem; }
     .login-wrap button { width: 100%; }
-    
 
     /* Tags clicáveis */
     .saved-tags {
@@ -64,6 +63,129 @@
       background: var(--text);
       color: var(--bg);
       border-color: var(--text);
+    }
+
+    /* Preview das fotos */
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.85rem;
+      margin-bottom: 0.45rem;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .photo-count-badge {
+      font-weight: 600;
+      color: var(--text);
+    }
+    .photo-count-badge.limit-hit {
+      color: #a33b3b;
+    }
+    .image-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+    .preview-card {
+      position: relative;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+    .preview-card.is-cover {
+      border-color: var(--text);
+      box-shadow: 0 0 0 1px var(--text);
+    }
+    .preview-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #EFECE6;
+      overflow: hidden;
+    }
+    .preview-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .preview-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      background: rgba(26, 26, 26, 0.82);
+      color: #FAF9F6;
+      font-size: 0.72rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0;
+    }
+    .preview-remove:hover {
+      background: #a33b3b;
+      border-color: #a33b3b;
+    }
+    .preview-cover-btn {
+      width: 100%;
+      padding: 0.38rem 0.35rem;
+      border: none;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.68rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .preview-cover-btn:hover {
+      color: var(--text);
+    }
+    .preview-card.is-cover .preview-cover-btn {
+      background: var(--text);
+      color: var(--bg);
+      border-top-color: var(--text);
+    }
+
+    /* Indicações no editor */
+    .ref-editor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+    }
+    .ref-editor-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.86rem;
+    }
+    .ref-editor-item span {
+      color: var(--muted);
+    }
+    .ref-remove-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 0.2rem 0.45rem;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+    .ref-remove-btn:hover {
+      color: #a33b3b;
     }
 
     .editor-toolbar {
@@ -149,19 +271,40 @@
 
         <label>Enviar fotos direto para o GitHub (pasta imagens/)</label>
         <input type="file" id="file-picker" multiple accept="image/*" />
-        <p id="upload-status" class="hint">As fotos selecionadas serão otimizadas (máx. 1600px, JPEG) e enviadas automaticamente para a pasta <code>imagens/</code>.</p>
+        <p id="upload-status" class="hint">As fotos selecionadas serão otimizadas (máx. 1600px, JPEG), verificadas contra duplicatas e enviadas (limite de 40 fotos por memória).</p>
+
+        <div class="preview-header">
+          <span>Fotos da memória (clique em ★ para definir a capa na timeline ou ✕ para remover)</span>
+          <span id="photo-count-badge" class="photo-count-badge">0 / 40 fotos</span>
+        </div>
+        <div id="image-preview-grid" class="image-preview-grid hidden"></div>
 
         <label>Caminhos ou links das imagens (um por linha)</label>
         <textarea id="imagens" style="min-height: 85px;" placeholder="imagens/foto-01.jpg&#10;https://..."></textarea>
 
-       <label>Texto da história</label>
+        <label>Texto da história</label>
         <div class="editor-toolbar">
           <button type="button" class="tool-btn" data-format="bold" title="Negrito"><strong>B</strong></button>
           <button type="button" class="tool-btn" data-format="italic" title="Itálico"><em>I</em></button>
           <button type="button" class="tool-btn" data-format="quote" title="Citação em destaque">“ Citação ”</button>
         </div>
         <textarea id="texto" required placeholder="Escreva sua memória aqui... Use Enter para separar parágrafos."></textarea>
-        
+
+        <label>Indicações citadas na memória (livros, bandas, filmes, etc.)</label>
+        <div class="row">
+          <div>
+            <input type="text" id="ref-nome" placeholder="Nome (ex: On the Road)" />
+          </div>
+          <div>
+            <input type="text" id="ref-autor" placeholder="Autor / Artista (ex: Jack Kerouac)" />
+          </div>
+        </div>
+        <div style="margin-top: 0.5rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+          <button type="button" class="secondary small-btn" id="add-ref-btn">+ Adicionar indicação</button>
+          <span class="hint" style="margin:0;">Aparecerá ao final do texto como "Essa memória indica:"</span>
+        </div>
+        <div id="ref-list" class="ref-editor-list"></div>
+
         <div class="actions">
           <button type="submit" id="save-btn">Salvar memória no GitHub</button>
           <button type="button" class="secondary" id="clear-btn">Limpar</button>
@@ -186,9 +329,22 @@
       filePath: "memorias.json"
     };
 
+    const MAX_FOTOS_MEMORIA = 40;
+    const MAX_IMG_DIM = 1600;
+    const JPEG_QUALITY = 0.82;
+    const UPLOAD_HINT_PADRAO = "As fotos selecionadas serão otimizadas (máx. 1600px, JPEG), verificadas contra duplicatas e enviadas (limite de 40 fotos por memória).";
+
     let token = localStorage.getItem("diario_gh_token") || "";
     let memorias = [];
     let currentSha = null;
+    let capaAtual = "";
+    let indicacoesAtuais = [];
+
+    const hashesSessao = new Map();
+    const previewCache = new Map();
+    const repoImagensPorBase = new Map();
+    let repoIndiceCarregado = false;
+    let repoIndicePromise = null;
 
     const elLoginScreen = document.getElementById("login-screen");
     const elEditorApp = document.getElementById("editor-app");
@@ -202,12 +358,29 @@
     const countEl = document.getElementById("count-label");
     const filePicker = document.getElementById("file-picker");
     const imagensField = document.getElementById("imagens");
+    const previewGrid = document.getElementById("image-preview-grid");
+    const photoCountBadge = document.getElementById("photo-count-badge");
     const coordsField = document.getElementById("coords");
     const tagsField = document.getElementById("tags");
     const savedTagsEl = document.getElementById("saved-tags");
     const geoStatus = document.getElementById("geo-status");
     const uploadStatus = document.getElementById("upload-status");
     const saveBtn = document.getElementById("save-btn");
+
+    const refNomeField = document.getElementById("ref-nome");
+    const refAutorField = document.getElementById("ref-autor");
+    const addRefBtn = document.getElementById("add-ref-btn");
+    const refListEl = document.getElementById("ref-list");
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
 
     function utf8ToBase64(str) {
       const bytes = new TextEncoder().encode(str);
@@ -228,8 +401,8 @@
       elStatusBar.classList.remove("hidden");
     }
 
-    async function ghFetch(path, options = {}) {
-      const url = `https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${path}`;
+    async function ghApiFetch(endpoint, options = {}) {
+      const url = `https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/${endpoint}`;
       const res = await fetch(url, {
         cache: "no-store",
         ...options,
@@ -249,6 +422,10 @@
       return res.json();
     }
 
+    function ghFetch(path, options = {}) {
+      return ghApiFetch(`contents/${path}`, options);
+    }
+
     async function buscarMemoriasRemotas() {
       const data = await ghFetch(`${CONFIG.filePath}?ref=${CONFIG.branch}&t=${Date.now()}`);
       return {
@@ -257,12 +434,58 @@
       };
     }
 
+    function registrarCaminhosNoIndice(caminhos) {
+      caminhos.forEach((caminho) => {
+        if (!caminho || !caminho.startsWith("imagens/")) return;
+        const base = normalizarBaseImagem(caminho);
+        if (base && !repoImagensPorBase.has(base)) {
+          repoImagensPorBase.set(base, caminho);
+        }
+      });
+    }
+
+    async function carregarIndiceImagensRepo(forcar = false) {
+      if (repoIndiceCarregado && !forcar) return;
+      if (repoIndicePromise && !forcar) return repoIndicePromise;
+
+      repoIndicePromise = (async () => {
+        // Sempre indexa caminhos já referenciados em memorias.json
+        memorias.forEach((m) => registrarCaminhosNoIndice(m.imagens || []));
+
+        try {
+          const tree = await ghApiFetch(`git/trees/${CONFIG.branch}?recursive=1&t=${Date.now()}`);
+          if (Array.isArray(tree.tree)) {
+            const caminhos = tree.tree
+              .filter((node) => node.type === "blob" && node.path.startsWith("imagens/"))
+              .map((node) => node.path);
+            registrarCaminhosNoIndice(caminhos);
+          }
+          repoIndiceCarregado = true;
+        } catch {
+          try {
+            const lista = await ghFetch(`imagens?ref=${CONFIG.branch}&t=${Date.now()}`);
+            if (Array.isArray(lista)) {
+              registrarCaminhosNoIndice(lista.filter((item) => item.type === "file").map((item) => item.path));
+            }
+            repoIndiceCarregado = true;
+          } catch {
+            // Pasta imagens/ pode ainda não existir
+          }
+        } finally {
+          repoIndicePromise = null;
+        }
+      })();
+
+      return repoIndicePromise;
+    }
+
     async function carregarDoGitHub() {
       const { sha, lista } = await buscarMemoriasRemotas();
       currentSha = sha;
       memorias = lista;
       renderList();
       renderSavedTags();
+      carregarIndiceImagensRepo().catch(() => {});
     }
 
     async function salvarNoGitHub(mensagemCommit) {
@@ -326,6 +549,157 @@
 
     tagsField.addEventListener("input", renderSavedTags);
 
+    // --- PREVIEW, CAPA E REMOÇÃO DE IMAGENS ---
+    function getImagensAtuais() {
+      return [...new Set(
+        imagensField.value
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean)
+      )];
+    }
+
+    function resolverSrcPreview(caminho) {
+      if (previewCache.has(caminho)) return previewCache.get(caminho);
+      return caminho;
+    }
+
+    function fallbackRawUrl(caminho) {
+      if (/^https?:\/\//i.test(caminho)) return "";
+      const limpo = caminho.replace(/^\/+/, "");
+      return `https://raw.githubusercontent.com/${CONFIG.owner}/${CONFIG.repo}/${CONFIG.branch}/${encodeURI(limpo)}`;
+    }
+
+    function renderImagePreviews() {
+      const caminhos = getImagensAtuais();
+      photoCountBadge.textContent = `${caminhos.length} / ${MAX_FOTOS_MEMORIA} fotos`;
+      photoCountBadge.classList.toggle("limit-hit", caminhos.length >= MAX_FOTOS_MEMORIA);
+
+      if (capaAtual && !caminhos.includes(capaAtual)) {
+        capaAtual = caminhos[0] || "";
+      }
+      const capaEfetiva = capaAtual || caminhos[0] || "";
+
+      previewGrid.innerHTML = "";
+      if (!caminhos.length) {
+        previewGrid.classList.add("hidden");
+        return;
+      }
+
+      previewGrid.classList.remove("hidden");
+      caminhos.forEach((caminho) => {
+        const isCover = caminho === capaEfetiva;
+        const card = document.createElement("div");
+        card.className = `preview-card${isCover ? " is-cover" : ""}`;
+
+        const thumbWrap = document.createElement("div");
+        thumbWrap.className = "preview-thumb-wrap";
+
+        const img = document.createElement("img");
+        img.src = resolverSrcPreview(caminho);
+        img.alt = caminho.split("/").pop();
+        img.loading = "lazy";
+        img.onerror = () => {
+          const fallback = fallbackRawUrl(caminho);
+          if (fallback && img.dataset.fallbackTried !== "1") {
+            img.dataset.fallbackTried = "1";
+            img.src = fallback;
+          }
+        };
+
+        const btnRemove = document.createElement("button");
+        btnRemove.type = "button";
+        btnRemove.className = "preview-remove";
+        btnRemove.title = "Remover foto desta memória";
+        btnRemove.setAttribute("aria-label", "Remover foto");
+        btnRemove.textContent = "✕";
+        btnRemove.addEventListener("click", () => {
+          const restantes = getImagensAtuais().filter((item) => item !== caminho);
+          imagensField.value = restantes.join("\n");
+          if (capaAtual === caminho) {
+            capaAtual = restantes[0] || "";
+          }
+          renderImagePreviews();
+        });
+
+        thumbWrap.appendChild(img);
+        thumbWrap.appendChild(btnRemove);
+
+        const btnCover = document.createElement("button");
+        btnCover.type = "button";
+        btnCover.className = "preview-cover-btn";
+        btnCover.textContent = isCover ? "★ Capa" : "Definir capa";
+        btnCover.addEventListener("click", () => {
+          capaAtual = caminho;
+          renderImagePreviews();
+        });
+
+        card.appendChild(thumbWrap);
+        card.appendChild(btnCover);
+        previewGrid.appendChild(card);
+      });
+    }
+
+    imagensField.addEventListener("input", renderImagePreviews);
+
+    // --- INDICAÇÕES (REFERÊNCIAS) ---
+    function renderIndicacoesEditor() {
+      refListEl.innerHTML = "";
+      indicacoesAtuais.forEach((ref, idx) => {
+        const div = document.createElement("div");
+        div.className = "ref-editor-item";
+
+        const texto = document.createElement("div");
+        texto.innerHTML = `<strong>${escapeHtml(ref.nome || ref.autor)}</strong>${ref.nome && ref.autor ? ` <span>— ${escapeHtml(ref.autor)}</span>` : ""}`;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ref-remove-btn";
+        btn.title = "Remover indicação";
+        btn.textContent = "✕";
+        btn.addEventListener("click", () => {
+          indicacoesAtuais.splice(idx, 1);
+          renderIndicacoesEditor();
+        });
+
+        div.appendChild(texto);
+        div.appendChild(btn);
+        refListEl.appendChild(div);
+      });
+    }
+
+    function adicionarIndicacaoDosCampos() {
+      const nome = refNomeField.value.trim();
+      const autor = refAutorField.value.trim();
+      if (!nome && !autor) return false;
+
+      const jaExiste = indicacoesAtuais.some(
+        (item) => item.nome.toLowerCase() === nome.toLowerCase() && item.autor.toLowerCase() === autor.toLowerCase()
+      );
+      if (!jaExiste) {
+        indicacoesAtuais.push({ nome, autor });
+      }
+      refNomeField.value = "";
+      refAutorField.value = "";
+      renderIndicacoesEditor();
+      return true;
+    }
+
+    addRefBtn.addEventListener("click", () => {
+      if (adicionarIndicacaoDosCampos()) {
+        refNomeField.focus();
+      }
+    });
+
+    [refNomeField, refAutorField].forEach((input) => {
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          adicionarIndicacaoDosCampos();
+        }
+      });
+    });
+
     // --- LOGIN ---
     async function tentarEntrar(novoToken) {
       token = novoToken.trim();
@@ -354,8 +728,23 @@
     });
 
     // --- UPLOAD E COMPRESSÃO DE IMAGENS ---
-    const MAX_IMG_DIM = 1600;
-    const JPEG_QUALITY = 0.82;
+    function normalizarBaseImagem(caminho) {
+      const arquivo = caminho.split("/").pop().split("?")[0];
+      const semPrefixo = arquivo.replace(/^\d{13}-(?:\d+-)?/, "");
+      return semPrefixo
+        .replace(/\.[^.]+$/, "")
+        .replace(/[^a-zA-Z0-9._-]/g, "_")
+        .toLowerCase();
+    }
+
+    async function hashArquivo(file) {
+      if (!window.crypto || !window.crypto.subtle) return null;
+      const buf = await file.arrayBuffer();
+      const digest = await window.crypto.subtle.digest("SHA-256", buf);
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
 
     function formatarBytes(bytes) {
       if (bytes < 1024) return `${bytes} B`;
@@ -363,10 +752,10 @@
       return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
     }
 
-    function blobParaBase64(blob) {
+    function blobParaDataUrl(blob) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onload = () => resolve(reader.result);
         reader.onerror = reject;
         reader.readAsDataURL(blob);
       });
@@ -433,19 +822,63 @@
       filePicker.disabled = true;
       saveBtn.disabled = true;
       const enviados = [];
+      const reutilizados = [];
+      const ignorados = [];
+      let bloqueadasLimite = 0;
       let totalOriginal = 0;
       let totalFinal = 0;
 
+      const caminhosAtuais = getImagensAtuais();
+      const basesExistentes = new Set(caminhosAtuais.map(normalizarBaseImagem));
+      const caminhosSet = new Set(caminhosAtuais);
+      let totalFotosNaMemoria = caminhosAtuais.length;
+
       try {
+        uploadStatus.textContent = "Verificando fotos já existentes no repositório...";
+        await carregarIndiceImagensRepo();
+
         for (let i = 0; i < files.length; i++) {
           const file = files[i];
+          const baseLimpo = file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9._-]/g, "_") || "foto";
+          const baseNorm = baseLimpo.toLowerCase();
+          const fileHash = await hashArquivo(file).catch(() => null);
+          const caminhoSessao = fileHash ? hashesSessao.get(fileHash) : null;
+          const caminhoRepo = repoImagensPorBase.get(baseNorm) || null;
+
+          // Bloqueia duplicata caso já esteja inserida na memória atual
+          if (
+            basesExistentes.has(baseNorm) ||
+            (caminhoSessao && caminhosSet.has(caminhoSessao)) ||
+            (caminhoRepo && caminhosSet.has(caminhoRepo))
+          ) {
+            ignorados.push(file.name);
+            continue;
+          }
+
+          // Verifica limite de 40 fotos por memória
+          if (totalFotosNaMemoria >= MAX_FOTOS_MEMORIA) {
+            bloqueadasLimite++;
+            continue;
+          }
+
+          // Reutiliza imagem já enviada anteriormente ao repositório sem duplicar arquivo no GitHub
+          const caminhoExistente = caminhoSessao || caminhoRepo;
+          if (caminhoExistente) {
+            reutilizados.push(caminhoExistente);
+            basesExistentes.add(baseNorm);
+            caminhosSet.add(caminhoExistente);
+            totalFotosNaMemoria++;
+            if (fileHash && !hashesSessao.has(fileHash)) hashesSessao.set(fileHash, caminhoExistente);
+            continue;
+          }
+
           uploadStatus.textContent = `Otimizando e enviando foto ${i + 1} de ${files.length}...`;
           try {
             const prep = await prepararImagemUpload(file);
-            const baseLimpo = file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9._-]/g, "_") || "foto";
             const safeName = `${Date.now()}-${i}-${baseLimpo}.${prep.ext}`;
             const caminho = `imagens/${safeName}`;
-            const b64 = await blobParaBase64(prep.blob);
+            const dataUrl = await blobParaDataUrl(prep.blob);
+            const b64 = dataUrl.split(",")[1];
 
             const payload = JSON.stringify({
               message: `Upload imagem ${safeName}`,
@@ -464,6 +897,12 @@
               }
             }
             enviados.push(caminho);
+            basesExistentes.add(baseNorm);
+            caminhosSet.add(caminho);
+            totalFotosNaMemoria++;
+            previewCache.set(caminho, dataUrl);
+            repoImagensPorBase.set(baseNorm, caminho);
+            if (fileHash) hashesSessao.set(fileHash, caminho);
             totalOriginal += prep.tamanhoOriginal;
             totalFinal += prep.tamanhoFinal;
           } catch (err) {
@@ -471,14 +910,34 @@
           }
         }
 
-        if (enviados.length) {
+        const novosCaminhos = [...enviados, ...reutilizados];
+        if (novosCaminhos.length) {
           const atual = imagensField.value.trim();
-          imagensField.value = atual ? atual + "\n" + enviados.join("\n") : enviados.join("\n");
+          imagensField.value = atual ? atual + "\n" + novosCaminhos.join("\n") : novosCaminhos.join("\n");
+        }
+        renderImagePreviews();
+
+        const partesStatus = [];
+        if (enviados.length) {
           const resumoTamanho =
             totalFinal < totalOriginal
               ? `${formatarBytes(totalOriginal)} → ${formatarBytes(totalFinal)}`
               : formatarBytes(totalFinal);
-          uploadStatus.textContent = `${enviados.length} foto(s) enviada(s) para imagens/ (${resumoTamanho}).`;
+          partesStatus.push(`${enviados.length} foto(s) enviada(s) (${resumoTamanho})`);
+        }
+        if (reutilizados.length) {
+          partesStatus.push(`${reutilizados.length} já existia(m) no GitHub e foi/foram reutilizada(s) sem duplicar`);
+        }
+        if (ignorados.length) {
+          partesStatus.push(`${ignorados.length} duplicata(s) ignorada(s) nesta memória: ${ignorados.join(", ")}`);
+        }
+        if (bloqueadasLimite > 0) {
+          partesStatus.push(`${bloqueadasLimite} ignorada(s) pelo limite de ${MAX_FOTOS_MEMORIA} fotos por memória`);
+        }
+        if (partesStatus.length) {
+          uploadStatus.textContent = partesStatus.join(" · ") + ".";
+        } else {
+          uploadStatus.textContent = UPLOAD_HINT_PADRAO;
         }
       } finally {
         filePicker.value = "";
@@ -509,6 +968,14 @@
     // --- SALVAR MEMÓRIA ---
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      adicionarIndicacaoDosCampos();
+
+      const imagensUnicas = getImagensAtuais();
+      if (imagensUnicas.length > MAX_FOTOS_MEMORIA) {
+        mostrarStatus(`Cada memória pode ter no máximo ${MAX_FOTOS_MEMORIA} fotos (atual: ${imagensUnicas.length}). Remova ${imagensUnicas.length - MAX_FOTOS_MEMORIA} foto(s) antes de salvar.`, "err");
+        return;
+      }
+
       saveBtn.disabled = true;
 
       const coordsRaw = coordsField.value.split(",").map((n) => parseFloat(n.trim())).filter((n) => !isNaN(n));
@@ -520,13 +987,20 @@
         }
       });
 
+      const capaValida = capaAtual && imagensUnicas.includes(capaAtual) ? capaAtual : undefined;
+      const indicacoesLimpa = indicacoesAtuais
+        .map((r) => ({ nome: (r.nome || "").trim(), autor: (r.autor || "").trim() }))
+        .filter((r) => r.nome || r.autor);
+
       const item = {
         titulo: document.getElementById("titulo").value.trim(),
         ano: Number(document.getElementById("ano").value),
         lugar: document.getElementById("lugar").value.trim(),
         coords: coordsRaw.length === 2 ? coordsRaw : undefined,
         tags: tagsUnicas,
-        imagens: imagensField.value.split("\n").map((l) => l.trim()).filter(Boolean),
+        imagens: imagensUnicas,
+        capa: capaValida,
+        indicacoes: indicacoesLimpa.length ? indicacoesLimpa : undefined,
         texto: document.getElementById("texto").value.trim()
       };
 
@@ -568,7 +1042,12 @@
       form.reset();
       document.getElementById("edit-index").value = "-1";
       saveBtn.textContent = "Salvar memória no GitHub";
+      capaAtual = "";
+      indicacoesAtuais = [];
+      uploadStatus.textContent = UPLOAD_HINT_PADRAO;
       renderSavedTags();
+      renderImagePreviews();
+      renderIndicacoesEditor();
     }
 
     function renderList() {
@@ -579,8 +1058,8 @@
         div.className = "list-item";
         div.innerHTML = `
           <div>
-            <strong>${m.titulo}</strong>
-            <span>${m.ano} · ${m.lugar} · ${(m.imagens || []).length} foto(s)</span>
+            <strong>${escapeHtml(m.titulo)}</strong>
+            <span>${escapeHtml(String(m.ano))} · ${escapeHtml(m.lugar)} · ${(m.imagens || []).length} foto(s)</span>
           </div>
           <div style="display:flex; gap:0.4rem;">
             <button type="button" class="secondary small-btn" onclick="editar(${i})">Editar</button>
@@ -600,9 +1079,18 @@
       coordsField.value = m.coords ? m.coords.join(", ") : "";
       tagsField.value = (m.tags || []).join(", ");
       imagensField.value = (m.imagens || []).join("\n");
+      capaAtual = m.capa || ((m.imagens || [])[0] || "");
+      indicacoesAtuais = Array.isArray(m.indicacoes)
+        ? m.indicacoes.map((r) => ({ nome: String(r?.nome || ""), autor: String(r?.autor || "") }))
+        : [];
+      refNomeField.value = "";
+      refAutorField.value = "";
       document.getElementById("texto").value = m.texto;
       saveBtn.textContent = "Atualizar memória no GitHub";
+      uploadStatus.textContent = UPLOAD_HINT_PADRAO;
       renderSavedTags();
+      renderImagePreviews();
+      renderIndicacoesEditor();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
@@ -648,7 +1136,7 @@
         textoField.focus();
       });
     });
-    
+
     if (token) tentarEntrar(token);
   </script>
 </body>

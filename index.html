@@ -4,6 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Arquivo Pessoal</title>
+  <meta name="description" content="Um diário visual de memórias, fotografias e histórias acumuladas ao longo dos anos." />
+
+  <!-- Open Graph / Compartilhamento -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:title" content="Arquivo Pessoal" />
+  <meta property="og:description" content="Um diário visual de memórias, fotografias e histórias acumuladas ao longo dos anos." />
+  <meta property="og:url" content="https://fazassuca.github.io/memorias/" />
+  <meta property="og:image" content="https://fazassuca.github.io/memorias/imagens/1795609266682-3771996346_ce38cde243_k.jpg" />
+  <meta property="og:image:width" content="1840" />
+  <meta property="og:image:height" content="1232" />
+  <meta property="og:image:alt" content="Fotografia do Arquivo Pessoal" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Arquivo Pessoal" />
+  <meta name="twitter:description" content="Um diário visual de memórias, fotografias e histórias acumuladas ao longo dos anos." />
+  <meta name="twitter:image" content="https://fazassuca.github.io/memorias/imagens/1795609266682-3771996346_ce38cde243_k.jpg" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -18,9 +37,11 @@
       <button class="brand" data-view="reader">Arquivo Pessoal</button>
       <div class="nav-links">
         <button class="nav-btn active" data-view="reader">Aleatório</button>
-        <button class="nav-btn" data-view="timeline">Galeria</button>
+        <button class="nav-btn" data-view="timeline">Timeline</button>
         <button class="nav-btn" data-view="map">Mapa</button>
+        <button class="nav-btn" data-view="references">Indicações</button>
         <button class="nav-btn" data-view="about">Sobre</button>
+        <button class="nav-btn nav-btn-cta" data-view="create">Crie o seu</button>
         <button id="theme-toggle" class="nav-btn" aria-label="Alternar tema">Escuro</button>
       </div>
     </nav>
@@ -50,6 +71,11 @@
           <h1 id="memory-title" class="memory-title"></h1>
           <div id="memory-tags" class="tags-list"></div>
           <article id="memory-text" class="memory-text"></article>
+
+          <section id="memory-references" class="memory-references hidden">
+            <p class="references-heading">Essa memória indica:</p>
+            <ul id="memory-references-list" class="references-inline-list"></ul>
+          </section>
         </div>
 
         <footer class="bottom-nav">
@@ -59,26 +85,71 @@
       </section>
     </main>
 
-    <!-- VIEW 2: Galeria / Timeline Horizontal -->
+    <!-- VIEW 2: Timeline Horizontal -->
     <section id="view-timeline" class="timeline-view hidden">
-      <div class="timeline-hint">Role para o lado para percorrer a exposição →</div>
+      <div class="timeline-header">
+        <div class="timeline-hint">Role para o lado para percorrer a timeline →</div>
+        <div id="timeline-years" class="timeline-years" aria-label="Atalhos por ano"></div>
+      </div>
       <div id="timeline-track" class="timeline-track"></div>
     </section>
 
     <!-- VIEW 3: Mapa das Cidades -->
     <section id="view-map" class="map-view hidden">
       <div id="map-container"></div>
+      <div id="map-legend" class="map-legend hidden" aria-label="Legenda por década"></div>
     </section>
 
-    <!-- VIEW 4: Sobre o Projeto -->
+    <!-- VIEW 4: Indicações -->
+    <section id="view-references" class="references-view hidden">
+      <div class="references-inner">
+        <p class="about-label">Acervo citado nas memórias</p>
+        <h1 class="references-title">Indicações</h1>
+        <p class="references-subtitle">Livros, bandas, filmes e outras referências citadas nas histórias. Clique em uma memória para ler.</p>
+        <div id="references-list" class="references-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: Sobre o Projeto -->
     <section id="view-about" class="about-view hidden">
       <div class="about-inner">
         <p class="about-label">Sobre o Arquivo</p>
         <h1 class="about-title">Um diário visual feito para não deixar o tempo apagar os detalhes.</h1>
         <div class="about-text">
-          <p>Este espaço é um arquivo pessoal de memórias, fotografias e histórias acumuladas ao longo dos anos. Ele foi pensado para ser lido sem pressa — ora de forma aleatória, como quem abre uma caixa de fotos antigas, ora percorrendo a linha do tempo ou revisitando cidades no mapa.</p>
+          <p>Este espaço é um arquivo pessoal de memórias, fotografias e histórias acumuladas ao longo dos anos. Ele foi pensado para ser lido sem pressa — ora de forma aleatória, como quem abre uma caixa de fotos antigas, ora percorrendo a timeline ou revisitando cidades no mapa.</p>
           <p>Você pode editar este texto diretamente no arquivo <code>index.html</code>, dentro da seção <code>view-about</code>, contando a origem do projeto, o que ele representa para você e como pretende alimentá-lo no futuro.</p>
         </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: Crie o seu -->
+    <section id="view-create" class="create-view hidden">
+      <div class="create-inner">
+        <p class="about-label">Novo Arquivo Pessoal</p>
+        <h1 class="about-title">Crie o seu arquivo de memórias.</h1>
+        <p class="create-intro">Escolha o endereço do seu espaço e informe seu e-mail para receber o código de acesso sempre que quiser entrar no gerenciador de memórias.</p>
+
+        <form id="create-form" class="create-form">
+          <div class="create-field">
+            <label for="create-slug">Seu endereço</label>
+            <div class="slug-input-wrap">
+              <span class="slug-prefix">arquivopessoal.de/</span>
+              <input type="text" id="create-slug" required pattern="[a-z0-9-]{3,32}" minlength="3" maxlength="32" placeholder="joaofaissal" autocomplete="off" />
+            </div>
+            <p class="create-hint">Use apenas letras minúsculas, números ou hífen (mínimo 3 caracteres).</p>
+          </div>
+
+          <div class="create-field">
+            <label for="create-email">Seu e-mail</label>
+            <input type="email" id="create-email" required placeholder="voce@exemplo.com" />
+            <p class="create-hint">Um código de acesso será enviado para este e-mail toda vez que você acessar o gerenciador.</p>
+          </div>
+
+          <div class="create-actions">
+            <button type="submit" id="create-submit" class="btn-next">Criar meu arquivo</button>
+          </div>
+          <div id="create-feedback" class="create-feedback hidden" role="status"></div>
+        </form>
       </div>
     </section>
   </div>
