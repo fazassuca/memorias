@@ -1,5 +1,35 @@
 [
   {
+    "titulo": "Neopop em Manaíra",
+    "ano": 2018,
+    "lugar": "João Pessoa",
+    "coords": [
+      -7.1216,
+      -34.882
+    ],
+    "tags": [
+      "#30 e pouco",
+      "design",
+      "imaginária",
+      "jampa"
+    ],
+    "imagens": [
+      "imagens/1796598873045-0-4D1199F0-C2DA-4B12-BF7D-22C5B7C6DBED.jpg",
+      "imagens/1796598876565-1-6c827ece-7fea-4d2e-80fa-2ead3aa1c77b.jpg",
+      "imagens/1796598879283-2-57155bef-d628-48f4-8ea0-27040aaa8be0.jpg",
+      "imagens/1796598881268-3-99881a7f-c410-409d-a62e-b8d6a1a90c2d.jpg",
+      "imagens/1796598884452-4-41241022-0ac0-4765-932e-e5cbe36fd8b8.jpg",
+      "imagens/1796598886140-5-aefe9caf-8724-4e6a-a0aa-ca6bad1fc159.jpg",
+      "imagens/1796598888999-6-af1eecc9-d551-413a-a9ef-1d23cbe8bfa8.jpg",
+      "imagens/1796598891572-7-dsc00095.jpg",
+      "imagens/1796598893570-8-dsc00110.jpg",
+      "imagens/1796598896580-9-dsc00437.jpg",
+      "imagens/1796598899145-10-E7D0AE3C-6599-40B8-9E3E-6C202DED9141.jpg"
+    ],
+    "capa": "imagens/1796598879283-2-57155bef-d628-48f4-8ea0-27040aaa8be0.jpg",
+    "texto": "As aventuras de se ter um estúdio de design em uma época pré-pandemia, onde tudo era presencial."
+  },
+  {
     "titulo": "Casa Derrame/Imaginária",
     "ano": 2011,
     "lugar": "João Pessoa",
