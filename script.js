@@ -8,8 +8,29 @@ let mapaLayerPins = null;
 let timelineScrollRaf = null;
 const CLUSTER_RAIO_PX = 44;
 
-// Endpoint futuro do backend para criação automática de arquivos pessoais (arquivopessoal.de/<slug>)
-const CREATE_SERVICE_URL = "";
+// Configuração injetada pelo Cloudflare Worker em arquivopessoal.de/<slug>
+const ARCHIVE_CFG = window.__ARCHIVE_CONFIG__ || null;
+const CLOUDFLARE_MODE = Boolean(ARCHIVE_CFG && ARCHIVE_CFG.mode === "cloudflare");
+const ARCHIVE_SLUG = (ARCHIVE_CFG && ARCHIVE_CFG.slug) || "";
+const CREATE_SERVICE_URL = CLOUDFLARE_MODE ? "/api/auth/create" : "";
+const VERIFY_OTP_URL = CLOUDFLARE_MODE ? "/api/auth/verify-code" : "";
+let parallaxRaf = null;
+let parallaxAtivo = false;
+let arquivoCarregado = false;
+let isSlidingRuler = false;
+
+const DONATION_CONFIG = {
+  pixCode:
+    "00020126770014br.gov.bcb.pix0122joao.faissal@gmail.com0229Doacao para o Arquivo Pessoal5204000053039865802BR5918JOAO FAISSAL GOMES6009Sao Paulo62290525REC6B1220B63690C53876034163049DED",
+  // Preencha com o link do PicPay quando criar (ex.: "https://picpay.me/seuusuario")
+  picpayBaseUrl: "",
+  picpayLinksPorValor: {
+    "10": "",
+    "25": "",
+    "50": "",
+    outro: ""
+  }
+};
 
 const DECADA_CORES = {
   1960: "#7B614F",
@@ -50,7 +71,10 @@ const elMemoryReferencesList = document.getElementById("memory-references-list")
 const elCycleCounter = document.getElementById("cycle-counter");
 const elNextRandom = document.getElementById("next-random");
 
-const elTimelineYears = document.getElementById("timeline-years");
+const elSlideshowContainer = document.getElementById("slideshow-container");
+const elTimelineDecades = document.getElementById("timeline-decades");
+const elTimelineActiveYear = document.getElementById("timeline-active-year");
+const elTimelineSlider = document.getElementById("timeline-slider");
 const elTimelineTrack = document.getElementById("timeline-track");
 const elMapLegend = document.getElementById("map-legend");
 const elReferencesList = document.getElementById("references-list");
@@ -58,7 +82,45 @@ const elReferencesList = document.getElementById("references-list");
 const elCreateForm = document.getElementById("create-form");
 const elCreateSlug = document.getElementById("create-slug");
 const elCreateEmail = document.getElementById("create-email");
+const elCreateTerms = document.getElementById("create-terms");
 const elCreateFeedback = document.getElementById("create-feedback");
+const elCreateOtpForm = document.getElementById("create-otp-form");
+const elCreateOtpCode = document.getElementById("create-otp-code");
+const elCreateOtpFeedback = document.getElementById("create-otp-feedback");
+
+const elApp = document.getElementById("app");
+const elPrivateScreen = document.getElementById("private-screen");
+const elPrivateParallax = document.getElementById("private-parallax-layer");
+const elPrivateCreateBtn = document.getElementById("private-create-btn");
+const elBrand = document.querySelector(".brand");
+
+const elMobileMenuBtn = document.getElementById("mobile-menu-btn");
+const elMobileMenuOverlay = document.getElementById("mobile-menu-overlay");
+const elMobileMenuClose = document.getElementById("mobile-menu-close");
+const elMobileThemeToggle = document.getElementById("mobile-theme-toggle");
+
+const elA11yToggleBtn = document.getElementById("a11y-toggle-btn");
+const elA11yCloseBtn = document.getElementById("a11y-close-btn");
+const elA11yPanel = document.getElementById("a11y-panel");
+const elA11yContrastBtn = document.getElementById("a11y-contrast-btn");
+const elA11ySpacingBtn = document.getElementById("a11y-spacing-btn");
+const elA11yMotionBtn = document.getElementById("a11y-motion-btn");
+
+const elDonationModal = document.getElementById("donation-modal");
+const elCloseDonationModal = document.getElementById("close-donation-modal");
+const elCopyPixBtn = document.getElementById("copy-pix-btn");
+const elCopyPixStatus = document.getElementById("copy-pix-status");
+const elPixCodeField = document.getElementById("pix-code-field");
+const elPicpayDonateBtn = document.getElementById("picpay-donate-btn");
+const elPicpayNote = document.getElementById("picpay-note");
+
+const elTermsModal = document.getElementById("terms-modal");
+const elOpenTermsBtn = document.getElementById("open-terms-btn");
+const elCloseTermsModal = document.getElementById("close-terms-modal");
+const elAcceptTermsModalBtn = document.getElementById("accept-terms-modal-btn");
+
+const elPrivacyNotice = document.getElementById("privacy-notice");
+const elPrivacyNoticeClose = document.getElementById("privacy-notice-close");
 
 const elOverlay = document.getElementById("filter-overlay");
 const elFilterType = document.getElementById("filter-type");
@@ -74,6 +136,10 @@ function aplicarTema(tema) {
   if (elThemeToggle) {
     elThemeToggle.textContent = tema === "dark" ? "Claro" : "Escuro";
   }
+  if (elMobileThemeToggle) {
+    elMobileThemeToggle.textContent =
+      tema === "dark" ? "Alternar tema (Claro)" : "Alternar tema (Escuro)";
+  }
 }
 
 const temaSalvo =
@@ -81,11 +147,109 @@ const temaSalvo =
   (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 aplicarTema(temaSalvo);
 
-if (elThemeToggle) {
-  elThemeToggle.addEventListener("click", () => {
+[elThemeToggle, elMobileThemeToggle].forEach((btn) => {
+  if (!btn) return;
+  btn.addEventListener("click", () => {
     const atual = document.documentElement.getAttribute("data-theme");
     aplicarTema(atual === "dark" ? "light" : "dark");
   });
+});
+
+// --- ACESSIBILIDADE ---
+const A11Y_SCALES = { normal: "1", large: "1.12", xlarge: "1.24" };
+let a11yState = { size: "normal", contrast: false, spacing: false, motion: false };
+try {
+  const salvo = JSON.parse(localStorage.getItem("diario_a11y") || "null");
+  if (salvo && typeof salvo === "object") a11yState = { ...a11yState, ...salvo };
+} catch {}
+
+function aplicarAcessibilidade() {
+  document.documentElement.style.setProperty("--font-scale", A11Y_SCALES[a11yState.size] || "1");
+  document.documentElement.toggleAttribute("data-contrast", Boolean(a11yState.contrast));
+  if (a11yState.contrast) document.documentElement.setAttribute("data-contrast", "high");
+  else document.documentElement.removeAttribute("data-contrast");
+
+  if (a11yState.spacing) document.documentElement.setAttribute("data-spacing", "wide");
+  else document.documentElement.removeAttribute("data-spacing");
+
+  if (a11yState.motion) document.documentElement.setAttribute("data-reduce-motion", "true");
+  else document.documentElement.removeAttribute("data-reduce-motion");
+
+  document.querySelectorAll("[data-a11y-size]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.a11ySize === a11yState.size);
+  });
+
+  const atualizarSwitch = (btn, ativo) => {
+    if (!btn) return;
+    btn.setAttribute("aria-pressed", ativo ? "true" : "false");
+    btn.textContent = ativo ? "Ativado" : "Desativado";
+  };
+  atualizarSwitch(elA11yContrastBtn, a11yState.contrast);
+  atualizarSwitch(elA11ySpacingBtn, a11yState.spacing);
+  atualizarSwitch(elA11yMotionBtn, a11yState.motion);
+
+  try {
+    localStorage.setItem("diario_a11y", JSON.stringify(a11yState));
+  } catch {}
+}
+
+aplicarAcessibilidade();
+
+if (elA11yToggleBtn && elA11yPanel) {
+  elA11yToggleBtn.addEventListener("click", () => {
+    const abrir = elA11yPanel.classList.contains("hidden");
+    elA11yPanel.classList.toggle("hidden", !abrir);
+    elA11yToggleBtn.setAttribute("aria-expanded", abrir ? "true" : "false");
+  });
+}
+if (elA11yCloseBtn && elA11yPanel) {
+  elA11yCloseBtn.addEventListener("click", () => {
+    elA11yPanel.classList.add("hidden");
+    elA11yToggleBtn?.setAttribute("aria-expanded", "false");
+  });
+}
+document.querySelectorAll("[data-a11y-size]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    a11yState.size = btn.dataset.a11ySize;
+    aplicarAcessibilidade();
+  });
+});
+if (elA11yContrastBtn) {
+  elA11yContrastBtn.addEventListener("click", () => {
+    a11yState.contrast = !a11yState.contrast;
+    aplicarAcessibilidade();
+  });
+}
+if (elA11ySpacingBtn) {
+  elA11ySpacingBtn.addEventListener("click", () => {
+    a11yState.spacing = !a11yState.spacing;
+    aplicarAcessibilidade();
+  });
+}
+if (elA11yMotionBtn) {
+  elA11yMotionBtn.addEventListener("click", () => {
+    a11yState.motion = !a11yState.motion;
+    aplicarAcessibilidade();
+    if (a11yState.motion) pararParalaxePrivado();
+  });
+}
+
+// --- MENU MOBILE TELA CHEIA ---
+function fecharMenuMobile() {
+  if (!elMobileMenuOverlay) return;
+  elMobileMenuOverlay.classList.add("hidden");
+  elMobileMenuBtn?.setAttribute("aria-expanded", "false");
+}
+
+if (elMobileMenuBtn && elMobileMenuOverlay) {
+  elMobileMenuBtn.addEventListener("click", () => {
+    elA11yPanel?.classList.add("hidden");
+    elMobileMenuOverlay.classList.remove("hidden");
+    elMobileMenuBtn.setAttribute("aria-expanded", "true");
+  });
+}
+if (elMobileMenuClose) {
+  elMobileMenuClose.addEventListener("click", fecharMenuMobile);
 }
 
 // --- UTILITÁRIOS ---
@@ -124,19 +288,134 @@ function abrirMemoriaPorIndice(idx) {
   mudarView("reader");
 }
 
+// --- TELA PRIVADA E PARALAXE ---
+function iniciarParalaxePrivado() {
+  if (!elPrivateParallax || parallaxAtivo || a11yState.motion) return;
+  parallaxAtivo = true;
+  let targetX = 0;
+  let targetY = 0;
+  let currentX = 0;
+  let currentY = 0;
+
+  const onMove = (e) => {
+    const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+    const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+    targetX = -nx * 30;
+    targetY = -ny * 22;
+  };
+
+  window.addEventListener("mousemove", onMove, { passive: true });
+  elPrivateParallax._cleanupMove = () => window.removeEventListener("mousemove", onMove);
+
+  const animar = (tempo) => {
+    if (!parallaxAtivo) return;
+    const driftX = Math.sin(tempo * 0.00045) * 8;
+    const driftY = Math.cos(tempo * 0.00038) * 6;
+    currentX += (targetX + driftX - currentX) * 0.065;
+    currentY += (targetY + driftY - currentY) * 0.065;
+    elPrivateParallax.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`;
+    parallaxRaf = requestAnimationFrame(animar);
+  };
+  parallaxRaf = requestAnimationFrame(animar);
+}
+
+function pararParalaxePrivado() {
+  parallaxAtivo = false;
+  if (parallaxRaf) {
+    cancelAnimationFrame(parallaxRaf);
+    parallaxRaf = null;
+  }
+  if (elPrivateParallax?._cleanupMove) {
+    elPrivateParallax._cleanupMove();
+    elPrivateParallax._cleanupMove = null;
+  }
+}
+
+function configurarMenuSemArquivo() {
+  ["reader", "timeline", "map", "references"].forEach((viewName) => {
+    document
+      .querySelectorAll(`.nav-btn[data-view="${viewName}"], .mobile-nav-link[data-view="${viewName}"]`)
+      .forEach((btn) => {
+        btn.classList.add("hidden");
+      });
+  });
+}
+
+function ativarTelaPrivada() {
+  if (!elPrivateScreen) return;
+  if (elApp) elApp.classList.add("hidden");
+  elPrivateScreen.classList.remove("hidden");
+  iniciarParalaxePrivado();
+}
+
+if (elPrivateCreateBtn) {
+  elPrivateCreateBtn.addEventListener("click", () => {
+    pararParalaxePrivado();
+    if (elPrivateScreen) elPrivateScreen.classList.add("hidden");
+    if (elApp) elApp.classList.remove("hidden");
+    if (!arquivoCarregado) configurarMenuSemArquivo();
+    mudarView("create");
+  });
+}
+
 // --- CARREGAMENTO DOS DADOS ---
 async function carregarMemorias() {
   try {
-    const res = await fetch(`memorias.json?t=${Date.now()}`, { cache: "no-store" });
-    memorias = await res.json();
-    if (!memorias.length) return;
+    if (CLOUDFLARE_MODE) {
+      if (!ARCHIVE_SLUG || ARCHIVE_CFG?.rootLanding) {
+        configurarMenuSemArquivo();
+        mudarView("create");
+        return;
+      }
+
+      const res = await fetch(`/api/archives/${encodeURIComponent(ARCHIVE_SLUG)}?t=${Date.now()}`, {
+        cache: "no-store"
+      });
+      if (!res.ok) throw new Error("Arquivo não encontrado");
+      const data = await res.json();
+
+      if (data.titulo) {
+        document.title = data.titulo;
+        if (elBrand) elBrand.textContent = data.titulo;
+      }
+
+      if (data.privado) {
+        ativarTelaPrivada();
+        return;
+      }
+
+      memorias = Array.isArray(data.memories) ? data.memories : [];
+    } else {
+      const [cfgRes, memRes] = await Promise.all([
+        fetch(`config.json?t=${Date.now()}`, { cache: "no-store" }).catch(() => null),
+        fetch(`memorias.json?t=${Date.now()}`, { cache: "no-store" })
+      ]);
+
+      if (cfgRes && cfgRes.ok) {
+        const cfg = await cfgRes.json().catch(() => ({}));
+        if (cfg.privado) {
+          ativarTelaPrivada();
+          return;
+        }
+      }
+
+      memorias = await memRes.json();
+    }
+
+    if (!memorias.length) {
+      elTitle.textContent = "Nenhuma memória publicada ainda";
+      elText.innerHTML = "<p>Este arquivo pessoal ainda está vazio.</p>";
+      return;
+    }
+
+    arquivoCarregado = true;
     gerarNovaFila();
     proximaAleatoria();
     construirTimeline();
     construirIndicacoes();
   } catch (err) {
-    elTitle.textContent = "Erro ao carregar memorias.json";
-    elText.innerHTML = "<p>Verifique se o arquivo memorias.json está na mesma pasta do site.</p>";
+    elTitle.textContent = "Erro ao carregar memórias";
+    elText.innerHTML = "<p>Não foi possível carregar os dados deste arquivo.</p>";
   }
 }
 
@@ -146,9 +425,12 @@ function mudarView(nomeView) {
     if (el) el.classList.toggle("hidden", chave !== nomeView);
   });
 
-  document.querySelectorAll(".nav-btn[data-view]").forEach((btn) => {
+  document.querySelectorAll(".nav-btn[data-view], .mobile-nav-link[data-view]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.view === nomeView);
   });
+
+  fecharMenuMobile();
+  elA11yPanel?.classList.add("hidden");
 
   if (nomeView === "map") {
     iniciarMapa();
@@ -158,6 +440,8 @@ function mudarView(nomeView) {
         atualizarPinsMapa();
       }
     }, 100);
+  } else {
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
 
@@ -264,17 +548,22 @@ function atualizarSlideshow() {
   }
 }
 
-// --- TIMELINE HORIZONTAL ---
-function atualizarBotaoAnoAtivo(anoAtivo) {
-  if (!elTimelineYears) return;
-  elTimelineYears.querySelectorAll(".year-jump-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.year === String(anoAtivo));
-  });
+// --- TIMELINE HORIZONTAL COM RÉGUA DE DÉCADAS ---
+function atualizarReguaEstado(anoAtivo) {
+  if (elTimelineActiveYear) {
+    elTimelineActiveYear.textContent = anoAtivo ? String(anoAtivo) : "";
+  }
+  const decadaAtiva = obterDecada(anoAtivo);
+  if (elTimelineDecades) {
+    elTimelineDecades.querySelectorAll(".timeline-decade-btn").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.decade) === decadaAtiva);
+    });
+  }
 }
 
 function construirTimeline() {
   elTimelineTrack.innerHTML = "";
-  if (elTimelineYears) elTimelineYears.innerHTML = "";
+  if (elTimelineDecades) elTimelineDecades.innerHTML = "";
 
   const porAno = {};
   memorias.forEach((mem, idx) => {
@@ -284,8 +573,9 @@ function construirTimeline() {
   });
 
   const anosOrdenados = Object.keys(porAno).sort((a, b) => Number(a) - Number(b));
+  const primeiroGrupoPorDecada = new Map();
 
-  anosOrdenados.forEach((ano, anoIdx) => {
+  anosOrdenados.forEach((ano) => {
     const grupo = document.createElement("div");
     grupo.className = "timeline-year-group";
     grupo.dataset.year = ano;
@@ -312,19 +602,59 @@ function construirTimeline() {
 
     elTimelineTrack.appendChild(grupo);
 
-    if (elTimelineYears) {
+    const decada = obterDecada(ano);
+    if (decada && !primeiroGrupoPorDecada.has(decada)) {
+      primeiroGrupoPorDecada.set(decada, { ano, grupo });
+    }
+  });
+
+  if (elTimelineDecades) {
+    const decadasOrdenadas = Array.from(primeiroGrupoPorDecada.keys()).sort((a, b) => a - b);
+    decadasOrdenadas.forEach((decada, i) => {
+      const alvo = primeiroGrupoPorDecada.get(decada);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `year-jump-btn${anoIdx === 0 ? " active" : ""}`;
-      btn.dataset.year = ano;
-      btn.textContent = ano;
+      btn.className = `timeline-decade-btn${i === 0 ? " active" : ""}`;
+      btn.dataset.decade = String(decada);
+      btn.textContent = `${decada}s`;
+      btn.title = `Ir para o primeiro ano da década de ${decada} (${alvo.ano})`;
       btn.addEventListener("click", () => {
-        const destino = Math.max(0, grupo.offsetLeft - elTimelineTrack.offsetLeft - 32);
+        const destino = Math.max(0, alvo.grupo.offsetLeft - elTimelineTrack.offsetLeft - 32);
         elTimelineTrack.scrollTo({ left: destino, behavior: "smooth" });
-        atualizarBotaoAnoAtivo(ano);
+        atualizarReguaEstado(alvo.ano);
       });
-      elTimelineYears.appendChild(btn);
-    }
+      elTimelineDecades.appendChild(btn);
+    });
+  }
+
+  if (elTimelineSlider) elTimelineSlider.value = "0";
+  if (anosOrdenados.length) atualizarReguaEstado(anosOrdenados[0]);
+}
+
+function obterAnoVisivelNaTimeline() {
+  const grupos = elTimelineTrack.querySelectorAll(".timeline-year-group");
+  if (!grupos.length) return "";
+  const pos = elTimelineTrack.scrollLeft + elTimelineTrack.offsetLeft + 140;
+  let anoVisivel = grupos[0].dataset.year;
+  grupos.forEach((g) => {
+    if (g.offsetLeft <= pos) anoVisivel = g.dataset.year;
+  });
+  return anoVisivel;
+}
+
+if (elTimelineSlider) {
+  elTimelineSlider.addEventListener("input", () => {
+    isSlidingRuler = true;
+    const maxScroll = Math.max(0, elTimelineTrack.scrollWidth - elTimelineTrack.clientWidth);
+    elTimelineTrack.style.scrollBehavior = "auto";
+    elTimelineTrack.scrollLeft = (Number(elTimelineSlider.value) / 1000) * maxScroll;
+    const anoVisivel = obterAnoVisivelNaTimeline();
+    if (anoVisivel) atualizarReguaEstado(anoVisivel);
+  });
+
+  elTimelineSlider.addEventListener("change", () => {
+    isSlidingRuler = false;
+    elTimelineTrack.style.scrollBehavior = "";
   });
 }
 
@@ -343,14 +673,13 @@ elTimelineTrack.addEventListener("scroll", () => {
   if (timelineScrollRaf) return;
   timelineScrollRaf = requestAnimationFrame(() => {
     timelineScrollRaf = null;
-    const grupos = elTimelineTrack.querySelectorAll(".timeline-year-group");
-    if (!grupos.length) return;
-    const pos = elTimelineTrack.scrollLeft + elTimelineTrack.offsetLeft + 120;
-    let anoVisivel = grupos[0].dataset.year;
-    grupos.forEach((g) => {
-      if (g.offsetLeft <= pos) anoVisivel = g.dataset.year;
-    });
-    atualizarBotaoAnoAtivo(anoVisivel);
+    const anoVisivel = obterAnoVisivelNaTimeline();
+    if (anoVisivel) atualizarReguaEstado(anoVisivel);
+    if (!isSlidingRuler && elTimelineSlider) {
+      const maxScroll = Math.max(1, elTimelineTrack.scrollWidth - elTimelineTrack.clientWidth);
+      const progresso = Math.min(1, Math.max(0, elTimelineTrack.scrollLeft / maxScroll));
+      elTimelineSlider.value = String(Math.round(progresso * 1000));
+    }
   });
 });
 
@@ -638,34 +967,84 @@ if (elCreateSlug) {
 }
 
 if (elCreateForm) {
+  let pendingSlug = "";
+  let pendingEmail = "";
+
   elCreateForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const slug = elCreateSlug.value.trim();
     const email = elCreateEmail.value.trim();
+    const acceptedTerms = Boolean(elCreateTerms && elCreateTerms.checked);
     if (!slug || !email) return;
 
-    if (!CREATE_SERVICE_URL) {
-      elCreateFeedback.innerHTML = `O endereço <strong>arquivopessoal.de/${escapeHtml(slug)}</strong> e o envio de código para <strong>${escapeHtml(email)}</strong> dependem da ativação do servidor de contas e armazenamento de fotos (o site atual roda de forma estática no GitHub Pages). Assim que o domínio e a infraestrutura em nuvem estiverem conectados, a criação automática funcionará por aqui.`;
+    if (!acceptedTerms) {
+      elCreateFeedback.textContent = "Você precisa concordar com os Termos de Uso e Responsabilidade antes de criar seu arquivo.";
       elCreateFeedback.classList.remove("hidden");
       return;
     }
+
+    if (!CREATE_SERVICE_URL) {
+      elCreateFeedback.innerHTML = `O endereço <strong>arquivopessoal.de/${escapeHtml(slug)}</strong> e o envio de código para <strong>${escapeHtml(email)}</strong> funcionam na versão hospedada em <strong>arquivopessoal.de</strong> (Cloudflare + Resend). Nesta cópia estática do GitHub Pages, o servidor de contas não está ativo.`;
+      elCreateFeedback.classList.remove("hidden");
+      return;
+    }
+
+    const btn = document.getElementById("create-submit");
+    if (btn) btn.disabled = true;
 
     try {
       const res = await fetch(CREATE_SERVICE_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug, email })
+        body: JSON.stringify({ slug, email, acceptedTerms: true })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || "Não foi possível criar o arquivo.");
-      elCreateFeedback.textContent =
-        data.message || `Enviamos um código de acesso para ${email} para ativar arquivopessoal.de/${slug}.`;
+
+      pendingSlug = data.slug || slug;
+      pendingEmail = email;
+      elCreateFeedback.innerHTML = `Enviamos um código de 6 dígitos para <strong>${escapeHtml(email)}</strong>. Digite abaixo para confirmar e acessar <strong>arquivopessoal.de/${escapeHtml(pendingSlug)}</strong>.`;
       elCreateFeedback.classList.remove("hidden");
+      if (elCreateOtpForm) {
+        elCreateOtpForm.classList.remove("hidden");
+        elCreateOtpCode?.focus();
+      }
     } catch (err) {
       elCreateFeedback.textContent = `Erro ao iniciar criação: ${err.message}`;
       elCreateFeedback.classList.remove("hidden");
+    } finally {
+      if (btn) btn.disabled = false;
     }
   });
+
+  if (elCreateOtpForm) {
+    elCreateOtpForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = (elCreateOtpCode?.value || "").trim();
+      if (!code || !pendingSlug || !pendingEmail || !VERIFY_OTP_URL) return;
+
+      const otpBtn = document.getElementById("create-otp-submit");
+      if (otpBtn) otpBtn.disabled = true;
+
+      try {
+        const res = await fetch(VERIFY_OTP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ slug: pendingSlug, email: pendingEmail, code })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || "Código inválido ou expirado.");
+        window.location.href = `/${encodeURIComponent(pendingSlug)}/editor`;
+      } catch (err) {
+        if (elCreateOtpFeedback) {
+          elCreateOtpFeedback.textContent = err.message;
+          elCreateOtpFeedback.classList.remove("hidden");
+        }
+      } finally {
+        if (otpBtn) otpBtn.disabled = false;
+      }
+    });
+  }
 }
 
 // --- FILTROS (DRAWER LATERAL) ---
@@ -743,6 +1122,117 @@ function formatarTexto(texto) {
     .join("");
 }
 
+// --- MODAIS: DOAÇÃO E TERMOS ---
+let valorSelecionadoDoacao = "10";
+
+function abrirModalDoacao() {
+  if (!elDonationModal) return;
+  if (elPixCodeField) elPixCodeField.value = DONATION_CONFIG.pixCode;
+  if (elCopyPixStatus) elCopyPixStatus.textContent = "";
+  if (elPicpayNote) elPicpayNote.textContent = "";
+  elDonationModal.classList.remove("hidden");
+}
+
+function fecharModalDoacao() {
+  elDonationModal?.classList.add("hidden");
+}
+
+document.querySelectorAll(".open-donation-btn").forEach((btn) => {
+  btn.addEventListener("click", abrirModalDoacao);
+});
+elCloseDonationModal?.addEventListener("click", fecharModalDoacao);
+elDonationModal?.addEventListener("click", (e) => {
+  if (e.target === elDonationModal) fecharModalDoacao();
+});
+
+document.querySelectorAll("#donation-values .value-pill").forEach((pill) => {
+  pill.addEventListener("click", () => {
+    valorSelecionadoDoacao = pill.dataset.value || "10";
+    document.querySelectorAll("#donation-values .value-pill").forEach((p) => {
+      p.classList.toggle("active", p === pill);
+    });
+    if (elPicpayDonateBtn) {
+      elPicpayDonateBtn.textContent =
+        valorSelecionadoDoacao === "outro"
+          ? "Abrir link PicPay (Outro valor)"
+          : `Abrir link PicPay (R$ ${valorSelecionadoDoacao})`;
+    }
+    if (elPicpayNote) elPicpayNote.textContent = "";
+  });
+});
+
+if (elCopyPixBtn) {
+  elCopyPixBtn.addEventListener("click", async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(DONATION_CONFIG.pixCode);
+      } else if (elPixCodeField) {
+        elPixCodeField.select();
+        document.execCommand("copy");
+      }
+      if (elCopyPixStatus) elCopyPixStatus.textContent = "Código Pix copiado!";
+    } catch {
+      if (elPixCodeField) {
+        elPixCodeField.select();
+        if (elCopyPixStatus) elCopyPixStatus.textContent = "Selecione e copie o código acima.";
+      }
+    }
+  });
+}
+
+if (elPicpayDonateBtn) {
+  elPicpayDonateBtn.addEventListener("click", () => {
+    const linkEspecifico = DONATION_CONFIG.picpayLinksPorValor[valorSelecionadoDoacao];
+    const base = DONATION_CONFIG.picpayBaseUrl.replace(/\/+$/, "");
+    let destino = linkEspecifico || "";
+    if (!destino && base) {
+      destino = valorSelecionadoDoacao === "outro" ? base : `${base}/${valorSelecionadoDoacao}`;
+    }
+
+    if (destino) {
+      window.open(destino, "_blank", "noopener,noreferrer");
+    } else if (elPicpayNote) {
+      elPicpayNote.textContent =
+        "O link do PicPay ainda será adicionado aqui — enquanto isso, você já pode doar usando o QR Code ou copiando o código Pix acima.";
+    }
+  });
+}
+
+function abrirModalTermos() {
+  elTermsModal?.classList.remove("hidden");
+}
+function fecharModalTermos() {
+  elTermsModal?.classList.add("hidden");
+}
+
+elOpenTermsBtn?.addEventListener("click", abrirModalTermos);
+elCloseTermsModal?.addEventListener("click", fecharModalTermos);
+elTermsModal?.addEventListener("click", (e) => {
+  if (e.target === elTermsModal) fecharModalTermos();
+});
+elAcceptTermsModalBtn?.addEventListener("click", () => {
+  if (elCreateTerms) elCreateTerms.checked = true;
+  fecharModalTermos();
+});
+
+// --- AVISO DISCRETO DE PRIVACIDADE / COOKIES ---
+if (elPrivacyNotice) {
+  try {
+    if (!localStorage.getItem("diario_privacidade_ok")) {
+      elPrivacyNotice.classList.remove("hidden");
+    }
+  } catch {
+    elPrivacyNotice.classList.remove("hidden");
+  }
+
+  elPrivacyNoticeClose?.addEventListener("click", () => {
+    elPrivacyNotice.classList.add("hidden");
+    try {
+      localStorage.setItem("diario_privacidade_ok", "1");
+    } catch {}
+  });
+}
+
 // --- EVENTOS ---
 elNextRandom.addEventListener("click", proximaAleatoria);
 elYear.addEventListener("click", () => abrirFiltro("ano", memorias[memoriaAtualIndex].ano));
@@ -760,13 +1250,51 @@ elNextSlide.addEventListener("click", () => {
   atualizarSlideshow();
 });
 
+// Controle por toque (swipe) no slideshow no mobile
+if (elSlideshowContainer) {
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  elSlideshowContainer.addEventListener(
+    "touchstart",
+    (e) => {
+      if (!e.touches.length) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    },
+    { passive: true }
+  );
+
+  elSlideshowContainer.addEventListener(
+    "touchend",
+    (e) => {
+      if (!e.changedTouches.length) return;
+      const total = memorias[memoriaAtualIndex]?.imagens?.length || 0;
+      if (total <= 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) elNextSlide.click();
+        else elPrevSlide.click();
+      }
+    },
+    { passive: true }
+  );
+}
+
 elCloseDrawer.addEventListener("click", fecharFiltro);
 elOverlay.addEventListener("click", (e) => {
   if (e.target === elOverlay) fecharFiltro();
 });
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") fecharFiltro();
+  if (e.key === "Escape") {
+    fecharFiltro();
+    fecharMenuMobile();
+    fecharModalDoacao();
+    fecharModalTermos();
+    elA11yPanel?.classList.add("hidden");
+  }
   if (!elOverlay.classList.contains("hidden") || views.reader.classList.contains("hidden")) return;
   if (e.key === "ArrowRight" && memorias[memoriaAtualIndex]?.imagens.length > 1) elNextSlide.click();
   if (e.key === "ArrowLeft" && memorias[memoriaAtualIndex]?.imagens.length > 1) elPrevSlide.click();

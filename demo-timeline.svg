@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#FAF9F6"/>
+  <rect width="800" height="44" fill="#FAF9F6" stroke="#E2DED5"/>
+  <text x="24" y="28" font-family="Georgia, serif" font-size="18" fill="#1A1A1A">Arquivo de Lucas Andrade</text>
+  <text x="615" y="27" font-family="sans-serif" font-size="10" letter-spacing="1.2" fill="#1A1A1A" text-decoration="underline">TIMELINE</text>
+
+  <!-- Régua deslizante de décadas -->
+  <text x="24" y="72" font-family="sans-serif" font-size="9.5" letter-spacing="1.1" fill="#6E6A63">DESLIZE A RÉGUA OU CLIQUE NA DÉCADA</text>
+  <text x="392" y="72" font-family="sans-serif" font-size="10" font-weight="bold" fill="#1A1A1A">1990s</text>
+  <text x="515" y="72" font-family="sans-serif" font-size="10" fill="#6E6A63">2000s</text>
+  <text x="635" y="72" font-family="sans-serif" font-size="10" fill="#6E6A63">2010s</text>
+  <text x="742" y="72" font-family="sans-serif" font-size="10" fill="#6E6A63">2020s</text>
+
+  <line x1="392" y1="90" x2="774" y2="90" stroke="#E2DED5" stroke-width="2"/>
+  <line x1="392" y1="84" x2="392" y2="96" stroke="#6E6A63"/>
+  <line x1="515" y1="84" x2="515" y2="96" stroke="#6E6A63"/>
+  <line x1="635" y1="84" x2="635" y2="96" stroke="#6E6A63"/>
+  <line x1="774" y1="84" x2="774" y2="96" stroke="#6E6A63"/>
+  <circle cx="445" cy="90" r="8" fill="#1A1A1A"/>
+  <rect x="424" y="102" width="42" height="18" rx="9" fill="#1A1A1A"/>
+  <text x="433" y="114" font-family="sans-serif" font-size="9.5" fill="#FAF9F6">1997</text>
+
+  <!-- Ano 1997 -->
+  <text x="32" y="176" font-family="Georgia, serif" font-size="48" fill="#1A1A1A">1997</text>
+
+  <rect x="150" y="140" width="185" height="230" fill="#EFECE6" stroke="#E2DED5"/>
+  <rect x="164" y="154" width="157" height="202" fill="#8C6D46"/>
+  <circle cx="242" cy="228" r="34" fill="#F2DFC4" opacity="0.75"/>
+  <text x="150" y="396" font-family="Georgia, serif" font-size="20" fill="#1A1A1A">Bicicleta no Parque</text>
+  <text x="150" y="416" font-family="sans-serif" font-size="10" letter-spacing="1" fill="#6E6A63">CURITIBA</text>
+
+  <rect x="362" y="140" width="185" height="230" fill="#EFECE6" stroke="#E2DED5"/>
+  <rect x="376" y="154" width="157" height="202" fill="#335675"/>
+  <path d="M376 310 Q 430 270 533 295 L 533 356 L 376 356 Z" fill="#1D2D3B"/>
+  <text x="362" y="396" font-family="Georgia, serif" font-size="20" fill="#1A1A1A">Primeiro Inverno</text>
+  <text x="362" y="416" font-family="sans-serif" font-size="10" letter-spacing="1" fill="#6E6A63">GRAMADO</text>
+
+  <line x1="578" y1="140" x2="578" y2="430" stroke="#E2DED5"/>
+
+  <!-- Ano 2004 -->
+  <text x="606" y="176" font-family="Georgia, serif" font-size="48" fill="#1A1A1A">2004</text>
+  <rect x="720" y="140" width="185" height="230" fill="#EFECE6" stroke="#E2DED5"/>
+  <rect x="734" y="154" width="157" height="202" fill="#2F6655"/>
+  <text x="720" y="396" font-family="Georgia, serif" font-size="20" fill="#1A1A1A">Viagem de Trem</text>
+</svg>

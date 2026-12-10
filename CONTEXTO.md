@@ -1,30 +1,32 @@
 # Contexto do Projeto: Arquivo Pessoal (Diário Biográfico)
 
 ## Visão Geral
-Site estático pessoal hospedado no GitHub Pages (`fazassuca/memorias`), construído em HTML, CSS e JavaScript puro (sem frameworks ou build steps).
+Site pessoal minimalista construído em HTML, CSS e JavaScript puro (sem frameworks ou build steps), funcionando tanto no GitHub Pages (`fazassuca/memorias`) quanto em modo multi-usuário (`arquivopessoal.de/<usuario>`) via Cloudflare Workers + D1 + R2 + Resend.
 
 ## Identidade Visual
 - Estilo: minimalista / editorial.
 - Tipografia: `Instrument Serif` (títulos e citações) + `Manrope` (texto corrido e interface).
-- Temas: Modo Claro (`#FAF9F6`) e Modo Escuro (`#141413`), alternável na barra superior.
+- Temas: Modo Claro (`#FAF9F6`) e Modo Escuro (`#141413`), alternável na barra superior e no menu mobile.
 
 ## Estrutura dos Arquivos
-- `index.html`: Meta tags Open Graph/Twitter usando foto do acervo, 6 views em página única (`reader`, `timeline`, `map`, `references`, `about`, `create`) + drawer lateral de filtros.
-- `style.css`: Layout responsivo, tela dividida no leitor, timeline horizontal com atalhos de ano, mapa em escala de cinza com pinos coloridos por década e legenda, seção/view de indicações, tela "Crie o seu" e modo escuro.
+- `index.html`: Meta tags Open Graph/Twitter, 6 views (`reader`, `timeline`, `map`, `references`, `about`, `create`), tela privada com paralaxe (`private-screen`), menu mobile em tela cheia, painel de acessibilidade, modais de Doação (Pix + PicPay) e Termos de Uso, e aviso discreto de privacidade/cookies.
+- `style.css`: Layout responsivo, leitor em tela dividida, timeline com régua deslizante de décadas, mapa com pinos coloridos por década, mosaico de indicações em ordem alfabética, landing page `Sobre` com vitrine visual (`demo-*.svg`), tela privada com paralaxe e controles de acessibilidade.
 - `script.js`:
   - Modo aleatório sem repetição (Fisher-Yates).
-  - Slideshow de imagens com setas, dots e atalhos de teclado.
-  - Filtros clicáveis por Ano, Lugar e Tag (abrem drawer lateral).
-  - Timeline horizontal agrupada por ano com botões de atalho por ano e uso de `capa` (fallback `imagens[0]`).
-  - Mapa interativo com Leaflet + OpenStreetMap (`coords: [lat, lng]`), clusterização por proximidade e cores por década.
-  - Exibição de referências ("Essa memória indica:") e página "Indicações" apontando para as memórias.
-  - Formulário "Crie o seu" preparado para integração futura com backend (`arquivopessoal.de/<slug>`).
-  - Formatação de texto simples no corpo (`**negrito**`, `*itálico*`, `> citação`).
-- `memorias.json`: Base de dados das memórias (`titulo`, `ano`, `lugar`, `coords`, `tags`, `imagens`, `texto`; campos opcionais: `capa`, `indicacoes`).
-- `editor.html`: CMS estático protegido por GitHub Fine-grained Token. Salva direto no `memorias.json` via API do GitHub, faz upload/compressão de fotos para `imagens/` (máx. 40 fotos por memória, verificação de duplicatas na memória e no repositório GitHub), preview visual com remoção (`✕`) e seleção de capa na timeline, campos de indicações (`Nome` e `Autor / Artista`), busca coordenadas via Nominatim, exibe tags já usadas como botões clicáveis e tem barra de formatação.
+  - Slideshow com setas, dots, teclado e swipe por toque no mobile.
+  - Filtros clicáveis por Ano, Lugar e Tag (drawer lateral).
+  - Timeline horizontal com régua deslizante e salto rápido por década (usando `capa` ou `imagens[0]`).
+  - Mapa interativo (Leaflet + OpenStreetMap), clusterização por proximidade, cores por década (preto para clusters multi-década) e legenda.
+  - Exibição de referências ("Essa memória indica:") e mosaico alfabético em `Indicações`.
+  - Suporte dual-mode (GitHub Pages estático com `config.json`/`memorias.json` + Cloudflare Workers `/api/...`).
+- `editor.html`: Gerenciador com autenticação por GitHub Token (modo estático) ou código OTP por e-mail via Resend (modo Cloudflare), toggle Público/Privado, preview visual com remoção (`✕`) e escolha de capa, limite de 40 fotos por memória, compressão automática, deduplicação no repositório e campos de indicações (`Nome` e `Autor / Artista`).
+- `memorias.json` e `config.json`: Base estática das memórias e visibilidade (`privado: false`).
+- `pix-qr.svg`, `private-bg.svg`, `demo-*.svg`: Assets SVG do QR Code Pix, fundo desfocado da tela privada e ilustrações da landing page `Sobre`.
+- `worker/index.js`, `wrangler.toml`, `schema.sql`, `.assetsignore`, `scripts/migrate-to-cloudflare.mjs`, `CLOUDFLARE_SETUP.md`: Infraestrutura multi-usuário para `arquivopessoal.de/<slug>` em Cloudflare Workers + D1 + R2 + Resend.
 
 ## Regras para alterações
 - Responder sempre em português (pt-BR).
-- Manter o projeto 100% estático (HTML/CSS/JS puro), sem exigir Node/npm para rodar.
+- Manter o frontend 100% estático (HTML/CSS/JS puro), sem exigir build steps para rodar.
 - Nunca quebrar a compatibilidade com a estrutura atual do `memorias.json`.
+- Sempre atualizar a landing page `Sobre` (`view-about` no `index.html`) quando novas funções forem adicionadas ao site.
 - Manter localmente na pasta `_versoes/` (ignorada no `.gitignore`) as 2 versões anteriores mais recentes de `index.html`, `style.css`, `script.js` e `editor.html` antes de cada nova implementação.

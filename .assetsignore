@@ -1,0 +1,12 @@
+_versoes
+worker
+scripts
+wrangler.toml
+schema.sql
+CLOUDFLARE_SETUP.md
+CONTEXTO.md
+imagens
+seed-joaofaissal.sql
+.git
+.gitignore
+.DS_Store

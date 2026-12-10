@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#FAF9F6"/>
+  <text x="32" y="46" font-family="Georgia, serif" font-size="28" fill="#1A1A1A">Gerenciador de Memórias</text>
+
+  <!-- Barra Público / Privado -->
+  <rect x="32" y="64" width="736" height="54" fill="#FFFFFF" stroke="#E2DED5"/>
+  <text x="48" y="86" font-family="sans-serif" font-size="9.5" letter-spacing="1" fill="#6E6A63">VISIBILIDADE DO ARQUIVO</text>
+  <text x="48" y="104" font-family="sans-serif" font-size="11" fill="#1A1A1A">Escolha se suas histórias ficam abertas ou guardadas.</text>
+  <rect x="612" y="76" width="68" height="30" fill="#1A1A1A"/>
+  <text x="625" y="95" font-family="sans-serif" font-size="10" fill="#FAF9F6">PÚBLICO</text>
+  <rect x="680" y="76" width="72" height="30" fill="#FFFFFF" stroke="#E2DED5"/>
+  <text x="692" y="95" font-family="sans-serif" font-size="10" fill="#6E6A63">PRIVADO</text>
+
+  <!-- Grid Editor -->
+  <text x="32" y="148" font-family="sans-serif" font-size="9.5" letter-spacing="1" fill="#6E6A63">FOTOS DA MEMÓRIA (12 / 40 FOTOS)</text>
+  <rect x="32" y="162" width="110" height="132" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.5"/>
+  <rect x="36" y="166" width="102" height="96" fill="#2F6655"/>
+  <circle cx="126" cy="178" r="9" fill="#1A1A1A"/><text x="122" y="182" font-family="sans-serif" font-size="9" fill="#FFF">✕</text>
+  <rect x="32" y="266" width="110" height="28" fill="#1A1A1A"/>
+  <text x="64" y="284" font-family="sans-serif" font-size="9.5" fill="#FAF9F6">★ CAPA</text>
+
+  <rect x="156" y="162" width="110" height="132" fill="#FFFFFF" stroke="#E2DED5"/>
+  <rect x="160" y="166" width="102" height="96" fill="#A4533E"/>
+  <circle cx="250" cy="178" r="9" fill="#1A1A1A"/><text x="246" y="182" font-family="sans-serif" font-size="9" fill="#FFF">✕</text>
+  <text x="176" y="284" font-family="sans-serif" font-size="9.5" fill="#6E6A63">DEFINIR CAPA</text>
+
+  <rect x="280" y="162" width="110" height="132" fill="#FFFFFF" stroke="#E2DED5"/>
+  <rect x="284" y="166" width="102" height="96" fill="#335675"/>
+  <circle cx="374" cy="178" r="9" fill="#1A1A1A"/><text x="370" y="182" font-family="sans-serif" font-size="9" fill="#FFF">✕</text>
+  <text x="300" y="284" font-family="sans-serif" font-size="9.5" fill="#6E6A63">DEFINIR CAPA</text>
+
+  <!-- Indicação campos -->
+  <text x="32" y="330" font-family="sans-serif" font-size="9.5" letter-spacing="1" fill="#6E6A63">INDICAÇÕES CITADAS NA MEMÓRIA</text>
+  <rect x="32" y="344" width="174" height="36" fill="#FFFFFF" stroke="#E2DED5"/>
+  <text x="44" y="366" font-family="sans-serif" font-size="11" fill="#6E6A63">Nome (ex: On the Road)</text>
+  <rect x="216" y="344" width="174" height="36" fill="#FFFFFF" stroke="#E2DED5"/>
+  <text x="228" y="366" font-family="sans-serif" font-size="11" fill="#6E6A63">Autor / Artista</text>
+
+  <!-- Direita: Tela Privada Preview -->
+  <rect x="430" y="140" width="338" height="320" fill="#EAE4D9" stroke="#E2DED5"/>
+  <circle cx="540" cy="280" r="90" fill="#B9C7BF" opacity="0.55"/>
+  <rect x="430" y="140" width="338" height="320" fill="#FAF9F6" opacity="0.65"/>
+  <text x="599" y="278" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#1A1A1A">Essas memórias estão</text>
+  <text x="599" y="308" text-anchor="middle" font-family="Georgia, serif" font-size="26" fill="#1A1A1A">bem guardadas.</text>
+  <text x="599" y="334" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#1A1A1A">Essa pessoa optou por não compartilhar as memórias.</text>
+  <rect x="509" y="388" width="180" height="32" fill="none" stroke="#1A1A1A"/>
+  <text x="599" y="408" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#1A1A1A">CRIE O SEU ARQUIVO PESSOAL</text>
+</svg>

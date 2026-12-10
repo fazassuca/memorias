@@ -35,6 +35,8 @@
     <!-- Barra de Navegação Superior -->
     <nav class="top-nav">
       <button class="brand" data-view="reader">Arquivo Pessoal</button>
+
+      <!-- Menu Desktop -->
       <div class="nav-links">
         <button class="nav-btn active" data-view="reader">Aleatório</button>
         <button class="nav-btn" data-view="timeline">Timeline</button>
@@ -44,12 +46,72 @@
         <button class="nav-btn nav-btn-cta" data-view="create">Crie o seu</button>
         <button id="theme-toggle" class="nav-btn" aria-label="Alternar tema">Escuro</button>
       </div>
+
+      <!-- Controles Mobile (Acessibilidade + Menu recolhido) -->
+      <div class="mobile-nav-controls">
+        <button type="button" id="a11y-toggle-btn" class="mobile-icon-btn" aria-label="Opções de acessibilidade" aria-expanded="false" title="Acessibilidade">
+          <span aria-hidden="true">Aa</span>
+        </button>
+        <button type="button" id="mobile-menu-btn" class="mobile-icon-btn" aria-label="Abrir menu" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="3" y1="8" x2="21" y2="8"></line>
+            <line x1="3" y1="16" x2="21" y2="16"></line>
+          </svg>
+        </button>
+      </div>
     </nav>
+
+    <!-- Painel de Acessibilidade (Mobile) -->
+    <div id="a11y-panel" class="a11y-panel hidden" role="dialog" aria-label="Acessibilidade">
+      <div class="a11y-panel-header">
+        <strong>Acessibilidade de leitura</strong>
+        <button type="button" id="a11y-close-btn" class="btn-close" aria-label="Fechar acessibilidade">✕</button>
+      </div>
+      <div class="a11y-row">
+        <span>Tamanho do texto</span>
+        <div class="a11y-pill-group">
+          <button type="button" class="a11y-opt" data-a11y-size="normal">Padrão</button>
+          <button type="button" class="a11y-opt" data-a11y-size="large">Maior</button>
+          <button type="button" class="a11y-opt" data-a11y-size="xlarge">Grande</button>
+        </div>
+      </div>
+      <div class="a11y-row">
+        <span>Alto contraste</span>
+        <button type="button" id="a11y-contrast-btn" class="a11y-switch" aria-pressed="false">Desativado</button>
+      </div>
+      <div class="a11y-row">
+        <span>Espaçamento amplo</span>
+        <button type="button" id="a11y-spacing-btn" class="a11y-switch" aria-pressed="false">Desativado</button>
+      </div>
+      <div class="a11y-row">
+        <span>Reduzir movimentos</span>
+        <button type="button" id="a11y-motion-btn" class="a11y-switch" aria-pressed="false">Desativado</button>
+      </div>
+    </div>
+
+    <!-- Menu Tela Cheia Mobile -->
+    <div id="mobile-menu-overlay" class="mobile-menu-overlay hidden" role="dialog" aria-modal="true" aria-label="Menu principal">
+      <div class="mobile-menu-top">
+        <span class="drawer-label">Navegação</span>
+        <button type="button" id="mobile-menu-close" class="btn-close" aria-label="Fechar menu">✕</button>
+      </div>
+      <div class="mobile-menu-list">
+        <button class="mobile-nav-link active" data-view="reader">Aleatório</button>
+        <button class="mobile-nav-link" data-view="timeline">Timeline</button>
+        <button class="mobile-nav-link" data-view="map">Mapa</button>
+        <button class="mobile-nav-link" data-view="references">Indicações</button>
+        <button class="mobile-nav-link" data-view="about">Sobre</button>
+        <button class="mobile-nav-link" data-view="create">Crie o seu</button>
+      </div>
+      <div class="mobile-menu-footer">
+        <button type="button" id="mobile-theme-toggle" class="btn-next">Alternar tema (Escuro)</button>
+      </div>
+    </div>
 
     <!-- VIEW 1: Leitor em Tela Dividida (Aleatório) -->
     <main id="view-reader" class="split-layout">
       <section class="media-pane">
-        <div class="slideshow-container">
+        <div id="slideshow-container" class="slideshow-container">
           <img id="slide-image" src="" alt="Memória" />
           <button id="prev-slide" class="slide-nav prev" aria-label="Foto anterior">←</button>
           <button id="next-slide" class="slide-nav next" aria-label="Próxima foto">→</button>
@@ -85,11 +147,17 @@
       </section>
     </main>
 
-    <!-- VIEW 2: Timeline Horizontal -->
+    <!-- VIEW 2: Timeline Horizontal com Régua de Décadas -->
     <section id="view-timeline" class="timeline-view hidden">
       <div class="timeline-header">
-        <div class="timeline-hint">Role para o lado para percorrer a timeline →</div>
-        <div id="timeline-years" class="timeline-years" aria-label="Atalhos por ano"></div>
+        <div class="timeline-hint">Role para o lado ou deslize a régua →</div>
+        <div id="timeline-ruler-wrap" class="timeline-ruler-wrap">
+          <div class="timeline-ruler-top">
+            <div id="timeline-decades" class="timeline-decades" aria-label="Décadas da timeline"></div>
+            <span id="timeline-active-year" class="timeline-active-year"></span>
+          </div>
+          <input type="range" id="timeline-slider" class="timeline-slider" min="0" max="1000" value="0" aria-label="Deslizar pela timeline" />
+        </div>
       </div>
       <div id="timeline-track" class="timeline-track"></div>
     </section>
@@ -100,25 +168,109 @@
       <div id="map-legend" class="map-legend hidden" aria-label="Legenda por década"></div>
     </section>
 
-    <!-- VIEW 4: Indicações -->
+    <!-- VIEW 4: Indicações (Mosaico) -->
     <section id="view-references" class="references-view hidden">
       <div class="references-inner">
         <p class="about-label">Acervo citado nas memórias</p>
         <h1 class="references-title">Indicações</h1>
-        <p class="references-subtitle">Livros, bandas, filmes e outras referências citadas nas histórias. Clique em uma memória para ler.</p>
+        <p class="references-subtitle">Livros, bandas, filmes e outras referências citadas nas histórias em ordem alfabética. Clique para ir à memória.</p>
         <div id="references-list" class="references-grid"></div>
       </div>
     </section>
 
-    <!-- VIEW 5: Sobre o Projeto -->
-    <section id="view-about" class="about-view hidden">
-      <div class="about-inner">
-        <p class="about-label">Sobre o Arquivo</p>
-        <h1 class="about-title">Um diário visual feito para não deixar o tempo apagar os detalhes.</h1>
-        <div class="about-text">
-          <p>Este espaço é um arquivo pessoal de memórias, fotografias e histórias acumuladas ao longo dos anos. Ele foi pensado para ser lido sem pressa — ora de forma aleatória, como quem abre uma caixa de fotos antigas, ora percorrendo a timeline ou revisitando cidades no mapa.</p>
-          <p>Você pode editar este texto diretamente no arquivo <code>index.html</code>, dentro da seção <code>view-about</code>, contando a origem do projeto, o que ele representa para você e como pretende alimentá-lo no futuro.</p>
-        </div>
+    <!-- VIEW 5: Sobre o Projeto (Landing Page) -->
+    <section id="view-about" class="about-view about-landing hidden">
+      <div class="about-landing-wrap">
+        <header class="about-hero">
+          <p class="about-label">Sobre o Projeto</p>
+          <h1 class="about-title">Álbuns que voltam a contar histórias.</h1>
+          <div class="about-text">
+            <p>Sempre que penso em memória, lembro de quando tinha visita em casa e a gente abria os álbuns de fotografias impressas, da época da nossa infância e que se estendiam até uma certa idade. O mais incrível daquele momento não era o fato das fotos existirem, mas das histórias que eram contadas a partir das fotos. E é por isso que esse projeto existe.</p>
+            <p>Convidamos a você vivenciar dois processos na criação de um arquivo pessoal. O primeiro é sobre a montagem das memórias. Algumas memórias vão partir de uma foto, outras vão vir a partir de um conjunto de fotos, que remetem a diversas memórias. Seja de uma época que você viveu ou uma aventura específica, alguém ou lugar que te marcou, um fato engraçado, um momento marcante. Sua timeline vai ganhando forma não em ordem cronológica, mas nas chegadas dessas memórias. O segundo processo é o de observar. Depois de um tempo, você vai enxergando como as memórias estão conectadas, a ordem dos anos, o ritmo da vida. É incrível ver como a própria memória brinca com a noção do tempo. Esses são dois processos muito íntimos e que podem ou não acontecer por aí. Depois me diz como fez você se sentir.</p>
+            <p>O projeto Arquivo Pessoal é gratuito, mas possui custos de hospedagem das imagens e do site. Por isso, se você curtiu a proposta e está montando o seu arquivo, me ajuda com os custos fazendo uma doação aqui no final da página. Caso queira trazer comentários ou reclamações, fala com a gente no Instagram: <a href="https://instagram.com/arquivopessoal.de" target="_blank" rel="noopener noreferrer" class="about-ig-link">@arquivopessoal.de</a>.</p>
+          </div>
+          <div class="about-hero-actions">
+            <button type="button" class="btn-next" data-view="create">Crie o seu arquivo pessoal →</button>
+          </div>
+        </header>
+
+        <section class="about-showcase" aria-label="Funcionalidades do Arquivo Pessoal">
+          <div class="about-showcase-head">
+            <p class="about-label">Como funciona</p>
+            <h2 class="about-section-title">Um arquivo feito para ser montado aos poucos e revisitado sem pressa.</h2>
+          </div>
+
+          <div class="showcase-grid">
+            <article class="showcase-card">
+              <div class="showcase-frame">
+                <img src="demo-reader.svg" alt="Exemplo de leitura aleatória e indicações no Arquivo Pessoal" loading="lazy" />
+              </div>
+              <div class="showcase-copy">
+                <h3>Leitor Aleatório &amp; Indicações</h3>
+                <p>Cada abertura sorteia uma memória diferente sem repetir até fechar o ciclo. No desktop, texto e slideshow caminham lado a lado; no celular, você desliza as fotos com o toque e pode listar músicas, filmes e livros em <em>“Essa memória indica:”</em>.</p>
+              </div>
+            </article>
+
+            <article class="showcase-card">
+              <div class="showcase-frame">
+                <img src="demo-timeline.svg" alt="Exemplo de Timeline horizontal com régua de décadas" loading="lazy" />
+              </div>
+              <div class="showcase-copy">
+                <h3>Timeline com Régua de Décadas</h3>
+                <p>As histórias se organizam por ano em uma exposição horizontal. Deslize pela régua superior para percorrer os anos ou clique diretamente em uma década para saltar para o primeiro registro daquela época.</p>
+              </div>
+            </article>
+
+            <article class="showcase-card">
+              <div class="showcase-frame">
+                <img src="demo-map.svg" alt="Exemplo de mapa com pinos coloridos por década" loading="lazy" />
+              </div>
+              <div class="showcase-copy">
+                <h3>Mapa por Décadas</h3>
+                <p>Reviva cidades e viagens marcadas no mapa. As cores dos marcadores variam conforme a década da memória, agrupando pontos próximos e abrindo um painel lateral com todas as histórias daquele lugar.</p>
+              </div>
+            </article>
+
+            <article class="showcase-card">
+              <div class="showcase-frame">
+                <img src="demo-references.svg" alt="Exemplo de mosaico em ordem alfabética das indicações" loading="lazy" />
+              </div>
+              <div class="showcase-copy">
+                <h3>Mosaico de Indicações</h3>
+                <p>Todas as referências citadas nas memórias — bandas, discos, livros e filmes — aparecem reunidas em um grande mosaico alfabético, ligando cada obra diretamente à história onde ela surgiu.</p>
+              </div>
+            </article>
+
+            <article class="showcase-card">
+              <div class="showcase-frame">
+                <img src="demo-editor.svg" alt="Exemplo do Gerenciador com preview de fotos, capa e privacidade" loading="lazy" />
+              </div>
+              <div class="showcase-copy">
+                <h3>Gerenciador Simples &amp; Privacidade</h3>
+                <p>Envie até 40 fotos por memória com otimização automática e proteção contra duplicatas, escolha a foto de capa na timeline e decida a qualquer momento se seu arquivo fica público ou privado.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <footer class="about-bottom-cta">
+          <div class="cta-split">
+            <div>
+              <p class="about-label">Seu próprio espaço</p>
+              <h2 class="about-section-title">Pronto para começar o seu arquivo?</h2>
+              <p class="create-hint" style="font-size: 0.94rem;">Gratuito, sem algoritmos, com seu endereço exclusivo em <code>arquivopessoal.de/seunome</code>.</p>
+              <div style="margin-top: 1.25rem;">
+                <button type="button" class="btn-next" data-view="create">Criar meu arquivo pessoal →</button>
+              </div>
+            </div>
+            <div class="support-card">
+              <p class="about-label">Apoie o projeto</p>
+              <h3>Ajude a manter o Arquivo Pessoal no ar</h3>
+              <p>Sua doação de qualquer valor ajuda a pagar os servidores de armazenamento das fotos e o domínio.</p>
+              <button type="button" class="btn-next open-donation-btn">Fazer uma doação</button>
+            </div>
+          </div>
+        </footer>
       </div>
     </section>
 
@@ -145,14 +297,56 @@
             <p class="create-hint">Um código de acesso será enviado para este e-mail toda vez que você acessar o gerenciador.</p>
           </div>
 
+          <label class="terms-checkbox-row" for="create-terms">
+            <input type="checkbox" id="create-terms" required />
+            <span>Li e concordo com os <button type="button" id="open-terms-btn" class="inline-link-btn">Termos de Uso e Responsabilidade</button>.</span>
+          </label>
+
           <div class="create-actions">
             <button type="submit" id="create-submit" class="btn-next">Criar meu arquivo</button>
           </div>
           <div id="create-feedback" class="create-feedback hidden" role="status"></div>
         </form>
+
+        <form id="create-otp-form" class="create-form hidden" style="margin-top: 1.5rem;">
+          <div class="create-field">
+            <label for="create-otp-code">Código de verificação enviado por e-mail</label>
+            <input type="text" id="create-otp-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" autocomplete="one-time-code" />
+            <p class="create-hint">Digite o código de 6 dígitos que enviamos para ativar seu gerenciador.</p>
+          </div>
+          <div class="create-actions">
+            <button type="submit" id="create-otp-submit" class="btn-next">Confirmar e abrir gerenciador →</button>
+          </div>
+          <div id="create-otp-feedback" class="create-feedback hidden" role="status"></div>
+        </form>
+
+        <div class="support-inline-banner">
+          <div>
+            <strong>Curtiu o projeto?</strong>
+            <p>O Arquivo Pessoal é gratuito. Se puder, contribua com qualquer valor para ajudar nos custos de hospedagem.</p>
+          </div>
+          <button type="button" class="btn-next open-donation-btn">Fazer uma doação</button>
+        </div>
       </div>
     </section>
   </div>
+
+  <!-- Tela de Arquivo Privado com Efeito Paralaxe -->
+  <section id="private-screen" class="private-screen hidden" aria-live="polite">
+    <div id="private-parallax-layer" class="private-parallax-layer" aria-hidden="true">
+      <div class="private-parallax-bg"></div>
+    </div>
+    <div class="private-veil" aria-hidden="true"></div>
+    <div class="private-content">
+      <div class="private-message">
+        <h1 class="private-title">Essas memórias estão bem guardadas.</h1>
+        <p class="private-subtitle">Essa pessoa optou por não compartilhar as memórias.</p>
+      </div>
+      <div class="private-footer">
+        <button type="button" id="private-create-btn" class="private-cta">Crie o seu arquivo pessoal</button>
+      </div>
+    </div>
+  </section>
 
   <!-- Painel lateral de resultados (Tags, Ano, Cidade e Mapa) -->
   <div id="filter-overlay" class="filter-overlay hidden">
@@ -167,6 +361,106 @@
       <ul id="filter-results" class="filter-results"></ul>
     </aside>
   </div>
+
+  <!-- Modal de Doação (Pix + PicPay) -->
+  <div id="donation-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="donation-modal-title">
+    <div class="modal-card">
+      <header class="drawer-header">
+        <div>
+          <span class="drawer-label">Apoio ao projeto</span>
+          <h2 id="donation-modal-title" class="drawer-title">Ajude o Arquivo Pessoal</h2>
+        </div>
+        <button type="button" id="close-donation-modal" class="btn-close" aria-label="Fechar">✕</button>
+      </header>
+
+      <p class="modal-intro">Todo arquivo pessoal é gratuito. Se você gosta do projeto, qualquer quantia ajuda a cobrir armazenamento de imagens e servidor.</p>
+
+      <div class="pix-box">
+        <div class="pix-qr-wrap">
+          <img src="pix-qr.svg" alt="QR Code Pix para doação" class="pix-qr-img" />
+        </div>
+        <div class="pix-details">
+          <span class="drawer-label">Pix Copia e Cola (qualquer valor)</span>
+          <p class="pix-recipient">JOAO FAISSAL GOMES · PicPay / Pix</p>
+          <textarea id="pix-code-field" class="pix-code-field" readonly rows="3">00020126770014br.gov.bcb.pix0122joao.faissal@gmail.com0229Doacao para o Arquivo Pessoal5204000053039865802BR5918JOAO FAISSAL GOMES6009Sao Paulo62290525REC6B1220B63690C53876034163049DED</textarea>
+          <div class="pix-actions">
+            <button type="button" id="copy-pix-btn" class="btn-next">Copiar código Pix</button>
+            <span id="copy-pix-status" class="copy-status" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="picpay-box">
+        <span class="drawer-label">Doar via PicPay por valor sugerido</span>
+        <div id="donation-values" class="value-pills">
+          <button type="button" class="value-pill active" data-value="10">R$ 10</button>
+          <button type="button" class="value-pill" data-value="25">R$ 25</button>
+          <button type="button" class="value-pill" data-value="50">R$ 50</button>
+          <button type="button" class="value-pill" data-value="outro">Outro valor</button>
+        </div>
+        <div class="picpay-action-row">
+          <button type="button" id="picpay-donate-btn" class="btn-next">Abrir link PicPay (R$ 10)</button>
+          <p id="picpay-note" class="create-hint"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Termos de Uso e Responsabilidade -->
+  <div id="terms-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="terms-modal-title">
+    <div class="modal-card modal-card-wide">
+      <header class="drawer-header">
+        <div>
+          <span class="drawer-label">Documento para leitura</span>
+          <h2 id="terms-modal-title" class="drawer-title">Termos de Uso e Responsabilidade</h2>
+        </div>
+        <button type="button" id="close-terms-modal" class="btn-close" aria-label="Fechar">✕</button>
+      </header>
+
+      <div class="terms-body">
+        <p class="terms-updated">Versão de referência · Arquivo Pessoal (arquivopessoal.de)</p>
+
+        <h3>1. O que é e como funciona</h3>
+        <p>O <strong>Arquivo Pessoal</strong> é uma plataforma gratuita para criação de diários visuais e cronologias autobiográficas com fotografias, textos, lugares no mapa e referências culturais. Qualquer pessoa pode criar gratuitamente o seu espaço desde que respeite integralmente estes Termos.</p>
+
+        <h3>2. Acesso, limites e visibilidade</h3>
+        <ul>
+          <li><strong>Endereço e e-mail:</strong> cada arquivo recebe uma URL própria (<code>arquivopessoal.de/seunome</code>). O acesso ao gerenciador é feito por código temporário enviado ao e-mail cadastrado. O titular é responsável pela segurança da própria caixa de e-mail.</li>
+          <li><strong>Limites técnicos:</strong> para manter o projeto gratuito e sustentável, cada memória aceita até <strong>40 fotografias</strong>, que passam por redimensionamento e compressão automática no navegador antes do envio. Podemos estabelecer limites adicionais em caso de uso automatizado ou abuso de armazenamento.</li>
+          <li><strong>Público ou Privado:</strong> o titular pode alternar a visibilidade do arquivo entre Pública (visível pelo link) ou Privada (exibindo tela de aviso sem expor memórias ou fotos).</li>
+          <li><strong>Cópias pessoais:</strong> embora empreguemos boas práticas de hospedagem, o serviço é gratuito e oferecido “no estado em que se encontra”. Recomendamos manter backup pessoal de suas fotografias e textos originais.</li>
+        </ul>
+
+        <h3>3. O que você pode e o que é proibido publicar</h3>
+        <ul>
+          <li><strong>Permitido:</strong> memórias pessoais, fotos de família, viagens, cadernos, histórias e indicações culturais cujos direitos pertençam a você ou cujo uso tenha sido autorizado.</li>
+          <li><strong>Estritamente proibido:</strong> conteúdo pornográfico, sexualmente explícito ou nudez não consensual; violência extrema; abuso ou exploração de menores; discurso de ódio, ameaças, calúnia, difamação ou invasão de privacidade; divulgação de dados pessoais sensíveis ou sigilosos de terceiros; e envio de imagens ou textos sem autorização do autor ou das pessoas retratadas.</li>
+        </ul>
+
+        <h3>4. Isenção de responsabilidade por conteúdo de terceiros</h3>
+        <p>Cada titular é o <strong>único e exclusivo responsável</strong>, nas esferas civil e penal, por todas as imagens, textos, coordenadas e referências que enviar ou publicar em seu arquivo. O <strong>Arquivo Pessoal</strong> atua apenas como infraestrutura técnica gratuita e não realiza moderação prévia do acervo de cada usuário, <strong>isentando-se de qualquer responsabilidade por envio de fotos não autorizadas por terceiros, violações de direito de imagem, direito à privacidade ou infrações de direitos autorais, bem como por eventuais conteúdos ilícitos ou impróprios enviados pelos usuários</strong>.</p>
+
+        <h3>5. Denúncias, exclusão imediata e Boletim de Ocorrência</h3>
+        <p>Ao receber denúncia fundamentada de uso indevido, violação de direitos ou conteúdo proibido (especialmente pornografia, exposição não autorizada ou ilícitos penais), o Arquivo Pessoal procederá à <strong>exclusão imediata da conta e de todas as memórias e imagens associadas</strong>, além de <strong>registrar Boletim de Ocorrência</strong> junto às autoridades competentes, preservando e fornecendo os registros técnicos disponíveis quando legalmente requisitado.</p>
+
+        <h3>6. Privacidade e dados de navegação</h3>
+        <p>A navegação pública nos arquivos não utiliza cookies de rastreamento, anúncios ou ferramentas de análise de terceiros. Armazenamos apenas sua preferência visual no próprio navegador e, exclusivamente quando você faz login como editor, um cookie estritamente necessário de sessão.</p>
+
+        <h3>7. Contato e denúncias</h3>
+        <p>Para dúvidas, solicitações de remoção ou denúncias de uso indevido, entre em contato pelo Instagram <a href="https://instagram.com/arquivopessoal.de" target="_blank" rel="noopener noreferrer">@arquivopessoal.de</a>.</p>
+      </div>
+
+      <div class="terms-modal-footer">
+        <button type="button" id="accept-terms-modal-btn" class="btn-next">Li e concordo com os Termos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Aviso discreto de privacidade / cookies -->
+  <aside id="privacy-notice" class="privacy-notice hidden" role="status" aria-live="polite">
+    <p>Este site não coleta dados pessoais na navegação nem usa cookies de rastreamento — apenas guarda sua preferência de tema no navegador.</p>
+    <button type="button" id="privacy-notice-close" class="privacy-notice-btn">Entendi</button>
+  </aside>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="script.js"></script>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#FAF9F6"/>
+  <rect width="800" height="44" fill="#FAF9F6" stroke="#E2DED5"/>
+  <text x="24" y="28" font-family="Georgia, serif" font-size="18" fill="#1A1A1A">Arquivo de Marina Costa</text>
+  <text x="530" y="27" font-family="sans-serif" font-size="10" letter-spacing="1.2" fill="#1A1A1A">ALEATÓRIO</text>
+  <text x="615" y="27" font-family="sans-serif" font-size="10" letter-spacing="1.2" fill="#6E6A63">TIMELINE</text>
+  <text x="688" y="27" font-family="sans-serif" font-size="10" letter-spacing="1.2" fill="#6E6A63">MAPA</text>
+  <text x="738" y="27" font-family="sans-serif" font-size="10" letter-spacing="1.2" fill="#6E6A63">SOBRE</text>
+
+  <!-- Esquerda: Foto -->
+  <rect x="0" y="44" width="400" height="456" fill="#EFECE6" stroke="#E2DED5"/>
+  <defs>
+    <linearGradient id="olindaSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E8C7A6"/>
+      <stop offset="55%" stop-color="#9BB6B3"/>
+      <stop offset="100%" stop-color="#2F5158"/>
+    </linearGradient>
+  </defs>
+  <rect x="44" y="84" width="312" height="352" fill="url(#olindaSky)"/>
+  <circle cx="280" cy="148" r="28" fill="#F9E5C8"/>
+  <path d="M44 330 Q 130 290 220 325 T 356 308 L 356 436 L 44 436 Z" fill="#A4533E"/>
+  <path d="M44 375 Q 160 350 260 375 T 356 365 L 356 436 L 44 436 Z" fill="#2A393F"/>
+  <circle cx="30" cy="272" r="14" fill="#FAF9F6" stroke="#E2DED5"/>
+  <text x="25" y="276" font-family="sans-serif" font-size="12" fill="#1A1A1A">←</text>
+  <circle cx="370" cy="272" r="14" fill="#FAF9F6" stroke="#E2DED5"/>
+  <text x="365" y="276" font-family="sans-serif" font-size="12" fill="#1A1A1A">→</text>
+  <text x="44" y="462" font-family="sans-serif" font-size="10" letter-spacing="1" fill="#6E6A63">01 / 06</text>
+  <circle cx="326" cy="458" r="3" fill="#1A1A1A"/>
+  <circle cx="337" cy="458" r="3" fill="#E2DED5"/>
+  <circle cx="348" cy="458" r="3" fill="#E2DED5"/>
+
+  <!-- Direita: Texto e Indicação -->
+  <text x="448" y="96" font-family="sans-serif" font-size="10" letter-spacing="1.5" fill="#6E6A63">1998  /  OLINDA</text>
+  <text x="448" y="138" font-family="Georgia, serif" font-size="34" fill="#1A1A1A">Tarde na Ladeira</text>
+  <text x="448" y="174" font-family="Georgia, serif" font-size="34" fill="#1A1A1A">da Sé</text>
+
+  <rect x="448" y="194" width="66" height="22" rx="11" fill="none" stroke="#E2DED5"/>
+  <text x="462" y="209" font-family="sans-serif" font-size="10" fill="#6E6A63">#verão</text>
+  <rect x="522" y="194" width="84" height="22" rx="11" fill="none" stroke="#E2DED5"/>
+  <text x="536" y="209" font-family="sans-serif" font-size="10" fill="#6E6A63">#família</text>
+
+  <text x="448" y="248" font-family="sans-serif" font-size="12" fill="#2B2A27">A gente subia a ladeira com uma câmera analógica</text>
+  <text x="448" y="268" font-family="sans-serif" font-size="12" fill="#2B2A27">emprestada e um filme de 36 poses que precisava</text>
+  <text x="448" y="288" font-family="sans-serif" font-size="12" fill="#2B2A27">durar o feriado inteiro até o pôr do sol.</text>
+
+  <line x1="448" y1="316" x2="448" y2="354" stroke="#1A1A1A" stroke-width="2"/>
+  <text x="462" y="332" font-family="Georgia, serif" font-size="17" fill="#1A1A1A">"Cada foto parecia guardar o som da</text>
+  <text x="462" y="352" font-family="Georgia, serif" font-size="17" fill="#1A1A1A">rua inteira."</text>
+
+  <line x1="448" y1="382" x2="752" y2="382" stroke="#E2DED5"/>
+  <text x="448" y="404" font-family="sans-serif" font-size="9.5" letter-spacing="1.2" fill="#6E6A63">ESSA MEMÓRIA INDICA:</text>
+  <text x="448" y="426" font-family="Georgia, serif" font-size="15" fill="#1A1A1A">Clube da Esquina</text>
+  <text x="562" y="426" font-family="sans-serif" font-size="12" fill="#6E6A63"> — Milton Nascimento</text>
+
+  <line x1="448" y1="452" x2="752" y2="452" stroke="#E2DED5"/>
+  <text x="448" y="476" font-family="sans-serif" font-size="10" fill="#6E6A63">04 / 19 NO CICLO</text>
+  <rect x="626" y="458" width="126" height="28" fill="none" stroke="#1A1A1A"/>
+  <text x="640" y="476" font-family="sans-serif" font-size="10" letter-spacing="0.8" fill="#1A1A1A">PRÓXIMA MEMÓRIA →</text>
+</svg>

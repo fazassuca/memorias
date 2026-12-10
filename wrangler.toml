@@ -1,0 +1,25 @@
+name = "arquivopessoal"
+main = "worker/index.js"
+compatibility_date = "2024-11-01"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "arquivopessoal-db"
+database_id = "PREENCHER_COM_SEU_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "arquivopessoal-media"
+
+[vars]
+FROM_EMAIL = "Arquivo Pessoal <acesso@arquivopessoal.de>"
+SITE_DOMAIN = "https://arquivopessoal.de"
+
+# Defina os segredos via CLI (não salve chaves neste arquivo):
+# npx wrangler secret put RESEND_API_KEY
+# npx wrangler secret put SESSION_SECRET

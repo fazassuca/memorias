@@ -15,7 +15,7 @@
     .hidden { display: none !important; }
     h1 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 3rem; margin-bottom: 0.4rem; }
     .subtitle { color: var(--muted); margin-bottom: 2rem; font-size: 0.9rem; }
-    .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 2rem; }
+    .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
     .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; }
     label { display: block; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 1.1rem 0 0.35rem; }
     input, textarea { width: 100%; padding: 0.75rem; border: 1px solid var(--border); background: var(--card); font-family: inherit; font-size: 0.95rem; color: var(--text); }
@@ -36,6 +36,46 @@
     .login-wrap { max-width: 420px; margin: 12vh auto; text-align: center; }
     .login-wrap input { text-align: center; margin-bottom: 0.85rem; }
     .login-wrap button { width: 100%; }
+
+    /* Visibilidade Público / Privado */
+    .visibility-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1rem 1.2rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      margin-bottom: 1.75rem;
+    }
+    .visibility-info strong {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+    .visibility-info p {
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+    .vis-toggle-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+    }
+    .vis-btn {
+      padding: 0.55rem 1rem;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+    .vis-btn.active {
+      background: var(--text);
+      color: var(--bg);
+    }
 
     /* Tags clicáveis */
     .saved-tags {
@@ -214,10 +254,14 @@
   <section id="login-screen" class="login-wrap">
     <p class="hint" style="text-transform:uppercase; letter-spacing:0.12em;">Acesso Restrito</p>
     <h1>Gerenciador</h1>
-    <p class="subtitle">Insira seu Token de Acesso do GitHub para editar o diário diretamente online.</p>
+    <p id="login-subtitle" class="subtitle">Insira seu Token de Acesso do GitHub para editar o diário diretamente online.</p>
     <form id="login-form">
       <input type="password" id="token-input" placeholder="github_pat_..." required autocomplete="off" />
       <button type="submit" id="login-btn">Entrar</button>
+    </form>
+    <form id="otp-form" class="hidden" style="margin-top: 0.75rem;">
+      <input type="text" id="otp-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Código de 6 dígitos" required autocomplete="one-time-code" />
+      <button type="submit" id="otp-btn">Confirmar código</button>
     </form>
     <p id="login-error" class="hint" style="color:#a33b3b; margin-top:0.75rem;"></p>
   </section>
@@ -226,11 +270,22 @@
     <div class="topbar">
       <div>
         <h1>Gerenciador de Memórias</h1>
-        <p class="subtitle">As alterações são salvas automaticamente no <code>memorias.json</code> do GitHub.</p>
+        <p id="editor-subtitle" class="subtitle">As alterações são salvas automaticamente no <code>memorias.json</code> do GitHub.</p>
       </div>
       <div style="display:flex; gap:0.5rem;">
-        <a href="index.html" style="text-decoration:none;"><button type="button" class="secondary">Ver site</button></a>
+        <a id="view-site-link" href="index.html" style="text-decoration:none;"><button type="button" class="secondary">Ver site</button></a>
         <button type="button" class="secondary" id="logout-btn">Sair</button>
+      </div>
+    </div>
+
+    <div class="visibility-bar">
+      <div class="visibility-info">
+        <strong>Visibilidade do arquivo</strong>
+        <p id="visibility-desc">Público — qualquer pessoa com o link pode ver suas memórias.</p>
+      </div>
+      <div class="vis-toggle-group" role="group" aria-label="Visibilidade do arquivo">
+        <button type="button" id="vis-public-btn" class="vis-btn active">Público</button>
+        <button type="button" id="vis-private-btn" class="vis-btn">Privado</button>
       </div>
     </div>
 
@@ -269,7 +324,7 @@
         <input type="text" id="tags" placeholder="família, viagem, verão" />
         <div id="saved-tags" class="saved-tags"></div>
 
-        <label>Enviar fotos direto para o GitHub (pasta imagens/)</label>
+        <label id="upload-label">Enviar fotos direto para o GitHub (pasta imagens/)</label>
         <input type="file" id="file-picker" multiple accept="image/*" />
         <p id="upload-status" class="hint">As fotos selecionadas serão otimizadas (máx. 1600px, JPEG), verificadas contra duplicatas e enviadas (limite de 40 fotos por memória).</p>
 
@@ -306,7 +361,7 @@
         <div id="ref-list" class="ref-editor-list"></div>
 
         <div class="actions">
-          <button type="submit" id="save-btn">Salvar memória no GitHub</button>
+          <button type="submit" id="save-btn">Salvar memória</button>
           <button type="button" class="secondary" id="clear-btn">Limpar</button>
         </div>
       </form>
@@ -321,12 +376,17 @@
   </main>
 
   <script>
-    // === PREENCHA COM OS DADOS DO SEU REPOSITÓRIO ===
+    const ARCHIVE_CFG = window.__ARCHIVE_CONFIG__ || null;
+    const CLOUDFLARE_MODE = Boolean(ARCHIVE_CFG && ARCHIVE_CFG.mode === "cloudflare");
+    const ARCHIVE_SLUG = (ARCHIVE_CFG && ARCHIVE_CFG.slug) || "";
+
+    // === PREENCHA COM OS DADOS DO SEU REPOSITÓRIO (MODO GITHUB PAGES) ===
     const CONFIG = {
-      owner: "fazassuca",   // Ex: "joaosilva"
-      repo: "memorias",   // Ex: "meu-diario"
-      branch: "main",                // "main" ou "master"
-      filePath: "memorias.json"
+      owner: "fazassuca",
+      repo: "memorias",
+      branch: "main",
+      filePath: "memorias.json",
+      configPath: "config.json"
     };
 
     const MAX_FOTOS_MEMORIA = 40;
@@ -337,8 +397,11 @@
     let token = localStorage.getItem("diario_gh_token") || "";
     let memorias = [];
     let currentSha = null;
+    let configSha = null;
+    let siteConfig = { privado: false, titulo: "Arquivo Pessoal" };
     let capaAtual = "";
     let indicacoesAtuais = [];
+    let otpEmailPendente = "";
 
     const hashesSessao = new Map();
     const previewCache = new Map();
@@ -348,10 +411,22 @@
 
     const elLoginScreen = document.getElementById("login-screen");
     const elEditorApp = document.getElementById("editor-app");
+    const elLoginSubtitle = document.getElementById("login-subtitle");
     const elLoginForm = document.getElementById("login-form");
     const elTokenInput = document.getElementById("token-input");
+    const elLoginBtn = document.getElementById("login-btn");
+    const elOtpForm = document.getElementById("otp-form");
+    const elOtpInput = document.getElementById("otp-input");
+    const elOtpBtn = document.getElementById("otp-btn");
     const elLoginError = document.getElementById("login-error");
     const elStatusBar = document.getElementById("status-bar");
+    const elEditorSubtitle = document.getElementById("editor-subtitle");
+    const elViewSiteLink = document.getElementById("view-site-link");
+    const elUploadLabel = document.getElementById("upload-label");
+
+    const elVisPublicBtn = document.getElementById("vis-public-btn");
+    const elVisPrivateBtn = document.getElementById("vis-private-btn");
+    const elVisDesc = document.getElementById("visibility-desc");
 
     const form = document.getElementById("editor-form");
     const listEl = document.getElementById("memory-list");
@@ -371,6 +446,16 @@
     const refAutorField = document.getElementById("ref-autor");
     const addRefBtn = document.getElementById("add-ref-btn");
     const refListEl = document.getElementById("ref-list");
+
+    if (CLOUDFLARE_MODE) {
+      elLoginSubtitle.textContent = `Informe o e-mail cadastrado em arquivopessoal.de/${ARCHIVE_SLUG} para receber o código de acesso.`;
+      elTokenInput.type = "email";
+      elTokenInput.placeholder = "voce@exemplo.com";
+      elLoginBtn.textContent = "Enviar código de acesso";
+      elEditorSubtitle.textContent = `Suas memórias são salvas em arquivopessoal.de/${ARCHIVE_SLUG}.`;
+      elViewSiteLink.href = `/${encodeURIComponent(ARCHIVE_SLUG)}`;
+      elUploadLabel.textContent = "Enviar fotos para o seu Arquivo Pessoal";
+    }
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (m) => ({
@@ -401,6 +486,69 @@
       elStatusBar.classList.remove("hidden");
     }
 
+    function renderVisibilidade() {
+      const privado = Boolean(siteConfig.privado);
+      elVisPublicBtn.classList.toggle("active", !privado);
+      elVisPrivateBtn.classList.toggle("active", privado);
+      elVisDesc.textContent = privado
+        ? 'Privado — visitantes verão o aviso "Essas memórias estão bem guardadas."'
+        : "Público — qualquer pessoa com o link pode ver suas memórias.";
+    }
+
+    async function salvarVisibilidade(privado) {
+      elVisPublicBtn.disabled = true;
+      elVisPrivateBtn.disabled = true;
+      siteConfig.privado = Boolean(privado);
+      renderVisibilidade();
+
+      try {
+        if (CLOUDFLARE_MODE) {
+          const res = await fetch(`/api/archives/${encodeURIComponent(ARCHIVE_SLUG)}/settings`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ privado: siteConfig.privado })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.message || "Erro ao atualizar visibilidade");
+        } else {
+          const remotoCfg = await buscarConfigRemota().catch(() => ({ sha: null, config: { ...siteConfig } }));
+          configSha = remotoCfg.sha;
+          const payload = {
+            message: siteConfig.privado ? "Define arquivo como privado" : "Define arquivo como público",
+            content: utf8ToBase64(JSON.stringify({ ...remotoCfg.config, privado: siteConfig.privado }, null, 2)),
+            branch: CONFIG.branch
+          };
+          if (configSha) payload.sha = configSha;
+          const res = await ghFetch(CONFIG.configPath, {
+            method: "PUT",
+            body: JSON.stringify(payload)
+          });
+          configSha = res.content.sha;
+        }
+        mostrarStatus(
+          siteConfig.privado
+            ? "Arquivo definido como PRIVADO. A página pública exibirá a tela de aviso."
+            : "Arquivo definido como PÚBLICO.",
+          "ok"
+        );
+      } catch (err) {
+        siteConfig.privado = !privado;
+        renderVisibilidade();
+        mostrarStatus(`Erro ao alterar visibilidade: ${err.message}`, "err");
+      } finally {
+        elVisPublicBtn.disabled = false;
+        elVisPrivateBtn.disabled = false;
+      }
+    }
+
+    elVisPublicBtn.addEventListener("click", () => {
+      if (siteConfig.privado) salvarVisibilidade(false);
+    });
+    elVisPrivateBtn.addEventListener("click", () => {
+      if (!siteConfig.privado) salvarVisibilidade(true);
+    });
+
+    // --- API GITHUB / CLOUDFLARE ---
     async function ghApiFetch(endpoint, options = {}) {
       const url = `https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/${endpoint}`;
       const res = await fetch(url, {
@@ -434,9 +582,23 @@
       };
     }
 
+    async function buscarConfigRemota() {
+      try {
+        const data = await ghFetch(`${CONFIG.configPath}?ref=${CONFIG.branch}&t=${Date.now()}`);
+        return {
+          sha: data.sha,
+          config: JSON.parse(base64ToUtf8(data.content))
+        };
+      } catch (err) {
+        if (err.status === 404) return { sha: null, config: { privado: false, titulo: "Arquivo Pessoal" } };
+        throw err;
+      }
+    }
+
     function registrarCaminhosNoIndice(caminhos) {
       caminhos.forEach((caminho) => {
-        if (!caminho || !caminho.startsWith("imagens/")) return;
+        if (!caminho) return;
+        if (!CLOUDFLARE_MODE && !caminho.startsWith("imagens/")) return;
         const base = normalizarBaseImagem(caminho);
         if (base && !repoImagensPorBase.has(base)) {
           repoImagensPorBase.set(base, caminho);
@@ -449,8 +611,30 @@
       if (repoIndicePromise && !forcar) return repoIndicePromise;
 
       repoIndicePromise = (async () => {
-        // Sempre indexa caminhos já referenciados em memorias.json
         memorias.forEach((m) => registrarCaminhosNoIndice(m.imagens || []));
+
+        if (CLOUDFLARE_MODE) {
+          try {
+            const res = await fetch(`/api/archives/${encodeURIComponent(ARCHIVE_SLUG)}/media?t=${Date.now()}`, {
+              cache: "no-store"
+            });
+            if (res.ok) {
+              const data = await res.json();
+              (data.files || []).forEach((item) => {
+                if (item.url && item.baseName) {
+                  repoImagensPorBase.set(item.baseName, item.url);
+                }
+                if (item.sha256 && item.url) {
+                  hashesSessao.set(item.sha256, item.url);
+                }
+              });
+            }
+            repoIndiceCarregado = true;
+          } finally {
+            repoIndicePromise = null;
+          }
+          return;
+        }
 
         try {
           const tree = await ghApiFetch(`git/trees/${CONFIG.branch}?recursive=1&t=${Date.now()}`);
@@ -479,17 +663,53 @@
       return repoIndicePromise;
     }
 
-    async function carregarDoGitHub() {
-      const { sha, lista } = await buscarMemoriasRemotas();
-      currentSha = sha;
-      memorias = lista;
+    async function carregarDoServidor() {
+      if (CLOUDFLARE_MODE) {
+        const res = await fetch(`/api/archives/${encodeURIComponent(ARCHIVE_SLUG)}?editor=1&t=${Date.now()}`, {
+          cache: "no-store"
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.message || "Sessão expirada");
+        }
+        const data = await res.json();
+        memorias = Array.isArray(data.memories) ? data.memories : [];
+        siteConfig = { privado: Boolean(data.privado), titulo: data.titulo || "Arquivo Pessoal" };
+        renderVisibilidade();
+        renderList();
+        renderSavedTags();
+        carregarIndiceImagensRepo().catch(() => {});
+        return;
+      }
+
+      const [memRes, cfgRes] = await Promise.all([
+        buscarMemoriasRemotas(),
+        buscarConfigRemota().catch(() => ({ sha: null, config: { privado: false, titulo: "Arquivo Pessoal" } }))
+      ]);
+      currentSha = memRes.sha;
+      memorias = memRes.lista;
+      configSha = cfgRes.sha;
+      siteConfig = { privado: false, titulo: "Arquivo Pessoal", ...(cfgRes.config || {}) };
+      renderVisibilidade();
       renderList();
       renderSavedTags();
       carregarIndiceImagensRepo().catch(() => {});
     }
 
-    async function salvarNoGitHub(mensagemCommit) {
-      mostrarStatus("Salvando no GitHub...");
+    async function salvarNoServidor(mensagemCommit) {
+      mostrarStatus("Salvando...");
+      if (CLOUDFLARE_MODE) {
+        const res = await fetch(`/api/archives/${encodeURIComponent(ARCHIVE_SLUG)}/memories`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ memories: memorias })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || "Erro ao salvar memórias");
+        mostrarStatus("Salvo com sucesso!", "ok");
+        return;
+      }
+
       const content = utf8ToBase64(JSON.stringify(memorias, null, 2));
       const res = await ghFetch(CONFIG.filePath, {
         method: "PUT",
@@ -565,7 +785,7 @@
     }
 
     function fallbackRawUrl(caminho) {
-      if (/^https?:\/\//i.test(caminho)) return "";
+      if (CLOUDFLARE_MODE || /^https?:\/\//i.test(caminho) || caminho.startsWith("/")) return "";
       const limpo = caminho.replace(/^\/+/, "");
       return `https://raw.githubusercontent.com/${CONFIG.owner}/${CONFIG.repo}/${CONFIG.branch}/${encodeURI(limpo)}`;
     }
@@ -701,10 +921,10 @@
     });
 
     // --- LOGIN ---
-    async function tentarEntrar(novoToken) {
+    async function tentarEntrarGitHub(novoToken) {
       token = novoToken.trim();
       try {
-        await carregarDoGitHub();
+        await carregarDoServidor();
         localStorage.setItem("diario_gh_token", token);
         elLoginScreen.classList.add("hidden");
         elEditorApp.classList.remove("hidden");
@@ -717,13 +937,87 @@
       }
     }
 
-    elLoginForm.addEventListener("submit", (e) => {
+    async function verificarSessaoCloudflare() {
+      try {
+        const res = await fetch(`/api/auth/session?slug=${encodeURIComponent(ARCHIVE_SLUG)}&t=${Date.now()}`, {
+          cache: "no-store"
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.authenticated) {
+          await carregarDoServidor();
+          elLoginScreen.classList.add("hidden");
+          elEditorApp.classList.remove("hidden");
+        }
+      } catch {
+        // Permanece na tela de login
+      }
+    }
+
+    elLoginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      tentarEntrar(elTokenInput.value);
+      elLoginError.textContent = "";
+
+      if (!CLOUDFLARE_MODE) {
+        tentarEntrarGitHub(elTokenInput.value);
+        return;
+      }
+
+      const email = elTokenInput.value.trim();
+      if (!email) return;
+      elLoginBtn.disabled = true;
+      try {
+        const res = await fetch("/api/auth/request-code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ slug: ARCHIVE_SLUG, email })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || "Não foi possível enviar o código.");
+        otpEmailPendente = email;
+        elOtpForm.classList.remove("hidden");
+        elOtpInput.focus();
+        elLoginError.style.color = "#2f6f4e";
+        elLoginError.textContent = `Código de 6 dígitos enviado para ${email}.`;
+      } catch (err) {
+        elLoginError.style.color = "#a33b3b";
+        elLoginError.textContent = err.message;
+      } finally {
+        elLoginBtn.disabled = false;
+      }
     });
 
-    document.getElementById("logout-btn").addEventListener("click", () => {
-      localStorage.removeItem("diario_gh_token");
+    elOtpForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = elOtpInput.value.trim();
+      if (!code || !otpEmailPendente) return;
+      elOtpBtn.disabled = true;
+      elLoginError.textContent = "";
+      try {
+        const res = await fetch("/api/auth/verify-code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ slug: ARCHIVE_SLUG, email: otpEmailPendente, code })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.message || "Código inválido.");
+        await carregarDoServidor();
+        elLoginScreen.classList.add("hidden");
+        elEditorApp.classList.remove("hidden");
+      } catch (err) {
+        elLoginError.style.color = "#a33b3b";
+        elLoginError.textContent = err.message;
+      } finally {
+        elOtpBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      if (CLOUDFLARE_MODE) {
+        await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+      } else {
+        localStorage.removeItem("diario_gh_token");
+      }
       location.reload();
     });
 
@@ -845,7 +1139,6 @@
           const caminhoSessao = fileHash ? hashesSessao.get(fileHash) : null;
           const caminhoRepo = repoImagensPorBase.get(baseNorm) || null;
 
-          // Bloqueia duplicata caso já esteja inserida na memória atual
           if (
             basesExistentes.has(baseNorm) ||
             (caminhoSessao && caminhosSet.has(caminhoSessao)) ||
@@ -855,13 +1148,11 @@
             continue;
           }
 
-          // Verifica limite de 40 fotos por memória
           if (totalFotosNaMemoria >= MAX_FOTOS_MEMORIA) {
             bloqueadasLimite++;
             continue;
           }
 
-          // Reutiliza imagem já enviada anteriormente ao repositório sem duplicar arquivo no GitHub
           const caminhoExistente = caminhoSessao || caminhoRepo;
           if (caminhoExistente) {
             reutilizados.push(caminhoExistente);
@@ -876,33 +1167,51 @@
           try {
             const prep = await prepararImagemUpload(file);
             const safeName = `${Date.now()}-${i}-${baseLimpo}.${prep.ext}`;
-            const caminho = `imagens/${safeName}`;
             const dataUrl = await blobParaDataUrl(prep.blob);
             const b64 = dataUrl.split(",")[1];
 
-            const payload = JSON.stringify({
-              message: `Upload imagem ${safeName}`,
-              content: b64,
-              branch: CONFIG.branch
-            });
-
-            try {
-              await ghFetch(caminho, { method: "PUT", body: payload });
-            } catch (err) {
-              if (err.status === 409) {
-                await new Promise((r) => setTimeout(r, 600));
-                await ghFetch(caminho, { method: "PUT", body: payload });
-              } else {
-                throw err;
+            let caminhoFinal;
+            if (CLOUDFLARE_MODE) {
+              const res = await fetch(`/api/archives/${encodeURIComponent(ARCHIVE_SLUG)}/upload`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  filename: safeName,
+                  baseName: baseNorm,
+                  sha256: fileHash || "",
+                  contentType: prep.blob.type || "image/jpeg",
+                  contentBase64: b64
+                })
+              });
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) throw new Error(data.message || "Falha no upload");
+              caminhoFinal = data.url;
+            } else {
+              caminhoFinal = `imagens/${safeName}`;
+              const payload = JSON.stringify({
+                message: `Upload imagem ${safeName}`,
+                content: b64,
+                branch: CONFIG.branch
+              });
+              try {
+                await ghFetch(caminhoFinal, { method: "PUT", body: payload });
+              } catch (err) {
+                if (err.status === 409) {
+                  await new Promise((r) => setTimeout(r, 600));
+                  await ghFetch(caminhoFinal, { method: "PUT", body: payload });
+                } else {
+                  throw err;
+                }
               }
             }
-            enviados.push(caminho);
+
+            enviados.push(caminhoFinal);
             basesExistentes.add(baseNorm);
-            caminhosSet.add(caminho);
+            caminhosSet.add(caminhoFinal);
             totalFotosNaMemoria++;
-            previewCache.set(caminho, dataUrl);
-            repoImagensPorBase.set(baseNorm, caminho);
-            if (fileHash) hashesSessao.set(fileHash, caminho);
+            previewCache.set(caminhoFinal, dataUrl);
+            repoImagensPorBase.set(baseNorm, caminhoFinal);
+            if (fileHash) hashesSessao.set(fileHash, caminhoFinal);
             totalOriginal += prep.tamanhoOriginal;
             totalFinal += prep.tamanhoFinal;
           } catch (err) {
@@ -926,7 +1235,7 @@
           partesStatus.push(`${enviados.length} foto(s) enviada(s) (${resumoTamanho})`);
         }
         if (reutilizados.length) {
-          partesStatus.push(`${reutilizados.length} já existia(m) no GitHub e foi/foram reutilizada(s) sem duplicar`);
+          partesStatus.push(`${reutilizados.length} já existia(m) e foi/foram reutilizada(s) sem duplicar`);
         }
         if (ignorados.length) {
           partesStatus.push(`${ignorados.length} duplicata(s) ignorada(s) nesta memória: ${ignorados.join(", ")}`);
@@ -979,7 +1288,6 @@
       saveBtn.disabled = true;
 
       const coordsRaw = coordsField.value.split(",").map((n) => parseFloat(n.trim())).filter((n) => !isNaN(n));
-      // Remove duplicatas de tags na mesma memória
       const tagsUnicas = [];
       getTagsAtuais().forEach((t) => {
         if (!tagsUnicas.some((u) => u.toLowerCase() === t.toLowerCase())) {
@@ -1008,28 +1316,37 @@
       const acao = idx >= 0 ? `Atualiza memória: ${item.titulo}` : `Nova memória: ${item.titulo}`;
 
       try {
-        const remoto = await buscarMemoriasRemotas();
-        if (remoto.sha !== currentSha && idx >= 0) {
+        if (CLOUDFLARE_MODE) {
+          const listaAtualizada = [...memorias];
+          if (idx >= 0) listaAtualizada[idx] = item;
+          else listaAtualizada.unshift(item);
+          memorias = listaAtualizada;
+          await salvarNoServidor(acao);
+        } else {
+          const remoto = await buscarMemoriasRemotas();
+          if (remoto.sha !== currentSha && idx >= 0) {
+            currentSha = remoto.sha;
+            memorias = remoto.lista;
+            renderList();
+            renderSavedTags();
+            mostrarStatus("O memorias.json foi alterado no GitHub enquanto você editava. A lista foi atualizada; abra a memória novamente para evitar sobrescrever dados.", "err");
+            return;
+          }
+
+          const listaAtualizada = [...remoto.lista];
           currentSha = remoto.sha;
-          memorias = remoto.lista;
-          renderList();
-          renderSavedTags();
-          mostrarStatus("O memorias.json foi alterado no GitHub enquanto você editava. A lista foi atualizada; abra a memória novamente para evitar sobrescrever dados.", "err");
-          return;
+          if (idx >= 0) listaAtualizada[idx] = item;
+          else listaAtualizada.unshift(item);
+
+          memorias = listaAtualizada;
+          await salvarNoServidor(acao);
         }
 
-        const listaAtualizada = [...remoto.lista];
-        currentSha = remoto.sha;
-        if (idx >= 0) listaAtualizada[idx] = item;
-        else listaAtualizada.unshift(item);
-
-        memorias = listaAtualizada;
-        await salvarNoGitHub(acao);
         limparFormulario();
         renderList();
         renderSavedTags();
       } catch (err) {
-        await carregarDoGitHub().catch(() => {});
+        await carregarDoServidor().catch(() => {});
         mostrarStatus(`Erro ao salvar: ${err.message}`, "err");
       } finally {
         saveBtn.disabled = false;
@@ -1041,7 +1358,7 @@
     function limparFormulario() {
       form.reset();
       document.getElementById("edit-index").value = "-1";
-      saveBtn.textContent = "Salvar memória no GitHub";
+      saveBtn.textContent = "Salvar memória";
       capaAtual = "";
       indicacoesAtuais = [];
       uploadStatus.textContent = UPLOAD_HINT_PADRAO;
@@ -1086,7 +1403,7 @@
       refNomeField.value = "";
       refAutorField.value = "";
       document.getElementById("texto").value = m.texto;
-      saveBtn.textContent = "Atualizar memória no GitHub";
+      saveBtn.textContent = "Atualizar memória";
       uploadStatus.textContent = UPLOAD_HINT_PADRAO;
       renderSavedTags();
       renderImagePreviews();
@@ -1098,21 +1415,23 @@
       const titulo = memorias[i].titulo;
       if (!confirm(`Excluir "${titulo}" definitivamente?`)) return;
       try {
-        const remoto = await buscarMemoriasRemotas();
-        if (remoto.sha !== currentSha) {
-          currentSha = remoto.sha;
-          memorias = remoto.lista;
-          renderList();
-          renderSavedTags();
-          mostrarStatus("O memorias.json mudou no GitHub. A lista foi atualizada; confirme a exclusão novamente.", "err");
-          return;
+        if (!CLOUDFLARE_MODE) {
+          const remoto = await buscarMemoriasRemotas();
+          if (remoto.sha !== currentSha) {
+            currentSha = remoto.sha;
+            memorias = remoto.lista;
+            renderList();
+            renderSavedTags();
+            mostrarStatus("O memorias.json mudou no GitHub. A lista foi atualizada; confirme a exclusão novamente.", "err");
+            return;
+          }
         }
         memorias.splice(i, 1);
-        await salvarNoGitHub(`Remove memória: ${titulo}`);
+        await salvarNoServidor(`Remove memória: ${titulo}`);
         renderList();
         renderSavedTags();
       } catch (err) {
-        await carregarDoGitHub().catch(() => {});
+        await carregarDoServidor().catch(() => {});
         mostrarStatus(`Erro ao excluir: ${err.message}`, "err");
       }
     };
@@ -1137,7 +1456,11 @@
       });
     });
 
-    if (token) tentarEntrar(token);
+    if (CLOUDFLARE_MODE) {
+      verificarSessaoCloudflare();
+    } else if (token) {
+      tentarEntrarGitHub(token);
+    }
   </script>
 </body>
 </html>
