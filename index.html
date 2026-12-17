@@ -40,6 +40,7 @@
       <div class="nav-links">
         <button class="nav-btn active" data-view="reader">Aleatório</button>
         <button class="nav-btn" data-view="timeline">Timeline</button>
+        <button class="nav-btn" data-view="cloud">Nuvem</button>
         <button class="nav-btn" data-view="map">Mapa</button>
         <button class="nav-btn" data-view="references">Indicações</button>
         <button class="nav-btn" data-view="about">Sobre</button>
@@ -98,6 +99,7 @@
       <div class="mobile-menu-list">
         <button class="mobile-nav-link active" data-view="reader">Aleatório</button>
         <button class="mobile-nav-link" data-view="timeline">Timeline</button>
+        <button class="mobile-nav-link" data-view="cloud">Nuvem</button>
         <button class="mobile-nav-link" data-view="map">Mapa</button>
         <button class="mobile-nav-link" data-view="references">Indicações</button>
         <button class="mobile-nav-link" data-view="about">Sobre</button>
@@ -162,6 +164,14 @@
       <div id="timeline-track" class="timeline-track"></div>
     </section>
 
+    <!-- VIEW 2B: Nuvem Flutuante com Paralaxe -->
+    <section id="view-cloud" class="cloud-view hidden">
+      <div class="cloud-hud">
+        <span class="timeline-hint">Mova o cursor para navegar em profundidade · Clique em uma memória</span>
+      </div>
+      <div id="cloud-stage" class="cloud-stage"></div>
+    </section>
+
     <!-- VIEW 3: Mapa das Cidades -->
     <section id="view-map" class="map-view hidden">
       <div id="map-container"></div>
@@ -218,6 +228,16 @@
               <div class="showcase-copy">
                 <h3>Timeline com Régua de Décadas</h3>
                 <p>As histórias se organizam por ano em uma exposição horizontal. Deslize pela régua superior para percorrer os anos ou clique diretamente em uma década para saltar para o primeiro registro daquela época.</p>
+              </div>
+            </article>
+
+            <article class="showcase-card">
+              <div class="showcase-frame">
+                <img src="demo-cloud.svg" alt="Exemplo de Nuvem flutuante com paralaxe por profundidade" loading="lazy" />
+              </div>
+              <div class="showcase-copy">
+                <h3>Nuvem de Memórias</h3>
+                <p>Todas as lembranças flutuam livremente em camadas distintas de tamanho e profundidade. Ao movimentar o mouse, você passeia em paralaxe pelas histórias passando umas sobre as outras.</p>
               </div>
             </article>
 
@@ -329,6 +349,15 @@
         </div>
       </div>
     </section>
+
+    <!-- Botão flutuante para abrir o Editor -->
+    <a id="editor-fab" class="editor-fab" href="editor.html" title="Acessar o gerenciador de memórias">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+      </svg>
+      <span>Editor</span>
+    </a>
   </div>
 
   <!-- Tela de Arquivo Privado com Efeito Paralaxe -->
@@ -338,6 +367,9 @@
     </div>
     <div class="private-veil" aria-hidden="true"></div>
     <div class="private-content">
+      <header class="private-header">
+        <button type="button" id="private-brand-btn" class="private-brand">Arquivo Pessoal</button>
+      </header>
       <div class="private-message">
         <h1 class="private-title">Essas memórias estão bem guardadas.</h1>
         <p class="private-subtitle">Essa pessoa optou por não compartilhar as memórias.</p>

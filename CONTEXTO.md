@@ -9,13 +9,14 @@ Site pessoal minimalista construído em HTML, CSS e JavaScript puro (sem framewo
 - Temas: Modo Claro (`#FAF9F6`) e Modo Escuro (`#141413`), alternável na barra superior e no menu mobile.
 
 ## Estrutura dos Arquivos
-- `index.html`: Meta tags Open Graph/Twitter, 6 views (`reader`, `timeline`, `map`, `references`, `about`, `create`), tela privada com paralaxe (`private-screen`), menu mobile em tela cheia, painel de acessibilidade, modais de Doação (Pix + PicPay) e Termos de Uso, e aviso discreto de privacidade/cookies.
-- `style.css`: Layout responsivo, leitor em tela dividida, timeline com régua deslizante de décadas, mapa com pinos coloridos por década, mosaico de indicações em ordem alfabética, landing page `Sobre` com vitrine visual (`demo-*.svg`), tela privada com paralaxe e controles de acessibilidade.
+- `index.html`: Meta tags Open Graph/Twitter, 7 views (`reader`, `timeline`, `cloud`, `map`, `references`, `about`, `create`), tela privada com topo "Arquivo Pessoal" e paralaxe (`private-screen`), botão flutuante do Editor (`editor-fab`), menu mobile em tela cheia, painel de acessibilidade, modais de Doação (Pix + PicPay) e Termos de Uso, e aviso discreto de privacidade/cookies.
+- `style.css`: Layout responsivo, leitor em tela dividida, timeline com régua deslizante de décadas, Nuvem em múltiplas profundidades com paralaxe, mapa com pinos coloridos por década, mosaico de indicações em ordem alfabética, landing page `Sobre` com vitrine visual (`demo-*.svg`), tela privada com paralaxe e controles de acessibilidade.
 - `script.js`:
   - Modo aleatório sem repetição (Fisher-Yates).
   - Slideshow com setas, dots, teclado e swipe por toque no mobile.
   - Filtros clicáveis por Ano, Lugar e Tag (drawer lateral).
   - Timeline horizontal com régua deslizante e salto rápido por década (usando `capa` ou `imagens[0]`).
+  - Nuvem flutuante com paralaxe no mouse/toque e tamanhos/profundidades distintas.
   - Mapa interativo (Leaflet + OpenStreetMap), clusterização por proximidade, cores por década (preto para clusters multi-década) e legenda.
   - Exibição de referências ("Essa memória indica:") e mosaico alfabético em `Indicações`.
   - Suporte dual-mode (GitHub Pages estático com `config.json`/`memorias.json` + Cloudflare Workers `/api/...`).

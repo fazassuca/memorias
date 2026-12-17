@@ -185,6 +185,12 @@ function generateNumericCode() {
   return String(100000 + (buf[0] % 900000));
 }
 
+async function ensurePendingSignupsTable(db) {
+  await db.exec(
+    "CREATE TABLE IF NOT EXISTS pending_signups (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL, email TEXT NOT NULL, code_hash TEXT NOT NULL, salt TEXT NOT NULL, terms_accepted_at TEXT NOT NULL, expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);"
+  );
+}
+
 async function sendOtpEmail(env, toEmail, slug, code) {
   if (!env.RESEND_API_KEY) {
     throw new Error("RESEND_API_KEY não configurada no servidor.");
@@ -395,15 +401,34 @@ export default {
           return jsonResponse({ message: `O endereço arquivopessoal.de/${slug} já está em uso.` }, 409);
         }
 
-        const nowIso = new Date().toISOString();
-        const insert = await env.DB.prepare(
-          "INSERT INTO archives (slug, owner_email, title, is_public, terms_accepted_at, created_at, updated_at) VALUES (?, ?, ?, 1, ?, ?, ?)"
+        await ensurePendingSignupsTable(env.DB);
+        const now = Date.now();
+        const recentPending = await env.DB.prepare(
+          "SELECT created_at FROM pending_signups WHERE slug = ? AND email = ? ORDER BY created_at DESC LIMIT 1"
         )
-          .bind(slug, email, "Arquivo Pessoal", nowIso, nowIso, nowIso)
-          .run();
+          .bind(slug, email)
+          .first();
 
-        const archive = { id: insert.meta.last_row_id, slug, owner_email: email };
-        await issueAndSendOtp(env, archive, email);
+        if (recentPending && now - Number(recentPending.created_at) < OTP_COOLDOWN_MS) {
+          const waitSec = Math.ceil((OTP_COOLDOWN_MS - (now - Number(recentPending.created_at))) / 1000);
+          return jsonResponse({ message: `Aguarde ${waitSec}s antes de pedir outro código.` }, 429);
+        }
+
+        const code = generateNumericCode();
+        const salt = crypto.randomUUID();
+        const codeHash = await sha256Hex(`${salt}:${code}`);
+        const nowIso = new Date().toISOString();
+
+        // Envia o e-mail ANTES de gravar o pré-cadastro; se falhar, nada é criado no banco
+        await sendOtpEmail(env, email, slug, code);
+
+        await env.DB.batch([
+          env.DB.prepare("DELETE FROM pending_signups WHERE slug = ? AND email = ?").bind(slug, email),
+          env.DB.prepare(
+            "INSERT INTO pending_signups (slug, email, code_hash, salt, terms_accepted_at, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+          ).bind(slug, email, codeHash, salt, nowIso, now + OTP_TTL_MS, now)
+        ]);
+
         return jsonResponse({ ok: true, slug });
       } catch (err) {
         return jsonResponse({ message: err.message || "Erro ao criar arquivo." }, err.status || 500);
@@ -438,32 +463,64 @@ export default {
         const email = String(body.email || "").trim().toLowerCase();
         const code = String(body.code || "").trim();
 
-        const archive = await env.DB.prepare("SELECT * FROM archives WHERE slug = ?").bind(slug).first();
-        if (!archive || archive.owner_email.toLowerCase() !== email) {
-          return jsonResponse({ message: "Dados inválidos." }, 403);
-        }
-
-        const now = Date.now();
-        const otp = await env.DB.prepare(
-          "SELECT * FROM otp_codes WHERE archive_id = ? AND email = ? AND used = 0 ORDER BY created_at DESC LIMIT 1"
-        )
-          .bind(archive.id, email)
-          .first();
-
-        if (!otp || Number(otp.expires_at) < now || Number(otp.attempts) >= 5) {
-          return jsonResponse({ message: "Código expirado ou inválido. Solicite um novo." }, 401);
-        }
-
-        const expectedHash = await sha256Hex(`${otp.salt}:${code}`);
-        if (expectedHash !== otp.code_hash) {
-          await env.DB.prepare("UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?").bind(otp.id).run();
-          return jsonResponse({ message: "Código incorreto." }, 401);
-        }
-
-        await env.DB.prepare("UPDATE otp_codes SET used = 1 WHERE id = ?").bind(otp.id).run();
-
         if (!env.SESSION_SECRET) {
           return jsonResponse({ message: "SESSION_SECRET não configurada no servidor." }, 500);
+        }
+
+        let archive = await env.DB.prepare("SELECT * FROM archives WHERE slug = ?").bind(slug).first();
+        const now = Date.now();
+
+        if (archive) {
+          if (archive.owner_email.toLowerCase() !== email) {
+            return jsonResponse({ message: "Dados inválidos." }, 403);
+          }
+
+          const otp = await env.DB.prepare(
+            "SELECT * FROM otp_codes WHERE archive_id = ? AND email = ? AND used = 0 ORDER BY created_at DESC LIMIT 1"
+          )
+            .bind(archive.id, email)
+            .first();
+
+          if (!otp || Number(otp.expires_at) < now || Number(otp.attempts) >= 5) {
+            return jsonResponse({ message: "Código expirado ou inválido. Solicite um novo." }, 401);
+          }
+
+          const expectedHash = await sha256Hex(`${otp.salt}:${code}`);
+          if (expectedHash !== otp.code_hash) {
+            await env.DB.prepare("UPDATE otp_codes SET attempts = attempts + 1 WHERE id = ?").bind(otp.id).run();
+            return jsonResponse({ message: "Código incorreto." }, 401);
+          }
+
+          await env.DB.prepare("UPDATE otp_codes SET used = 1 WHERE id = ?").bind(otp.id).run();
+        } else {
+          await ensurePendingSignupsTable(env.DB);
+          const pending = await env.DB.prepare(
+            "SELECT * FROM pending_signups WHERE slug = ? AND email = ? ORDER BY created_at DESC LIMIT 1"
+          )
+            .bind(slug, email)
+            .first();
+
+          if (!pending || Number(pending.expires_at) < now || Number(pending.attempts) >= 5) {
+            return jsonResponse({ message: "Código expirado ou inválido. Refaça o cadastro." }, 401);
+          }
+
+          const expectedHash = await sha256Hex(`${pending.salt}:${code}`);
+          if (expectedHash !== pending.code_hash) {
+            await env.DB.prepare("UPDATE pending_signups SET attempts = attempts + 1 WHERE id = ?")
+              .bind(pending.id)
+              .run();
+            return jsonResponse({ message: "Código incorreto." }, 401);
+          }
+
+          const nowIso = new Date().toISOString();
+          const insert = await env.DB.prepare(
+            "INSERT INTO archives (slug, owner_email, title, is_public, terms_accepted_at, created_at, updated_at) VALUES (?, ?, ?, 1, ?, ?, ?)"
+          )
+            .bind(slug, email, "Arquivo Pessoal", pending.terms_accepted_at || nowIso, nowIso, nowIso)
+            .run();
+
+          await env.DB.prepare("DELETE FROM pending_signups WHERE slug = ? AND email = ?").bind(slug, email).run();
+          archive = { id: insert.meta.last_row_id, slug, owner_email: email };
         }
 
         const token = await signSessionToken(
@@ -667,7 +724,7 @@ export default {
     }
 
     // 3. Página inicial (/) -> tela "Crie o seu" / landing
-    if (pathname === "/" && request.method === "GET") {
+    if (pathname === "/" && (request.method === "GET" || request.method === "HEAD")) {
       return renderInjectedAsset(
         request,
         env,
@@ -681,6 +738,18 @@ export default {
       );
     }
 
+    // 3b. Atalho /editor -> redireciona para /:slug/editor se já autenticado, ou pede endereço
+    if ((pathname === "/editor" || pathname === "/editor/") && request.method === "GET") {
+      const session = await getAuthenticatedSession(request, env);
+      if (session?.slug) {
+        return Response.redirect(`${url.origin}/${encodeURIComponent(session.slug)}/editor`, 302);
+      }
+      return new Response(
+        `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><title>Acessar Editor · Arquivo Pessoal</title><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;500&display=swap" rel="stylesheet"/><style>body{margin:0;font-family:'Manrope',sans-serif;background:#FAF9F6;color:#1A1A1A;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;text-align:center}main{max-width:440px;width:100%}h1{font-family:'Instrument Serif',serif;font-weight:400;font-size:2.6rem;margin:0 0 .75rem}p{color:#6E6A63;line-height:1.6;margin:0 0 1.5rem}div{display:flex;border:1px solid #E2DED5;margin-bottom:1rem}span{padding:.8rem;background:#EFECE6;color:#6E6A63;font-size:.9rem;border-right:1px solid #E2DED5}input{flex:1;border:none;padding:.8rem;font-family:inherit;font-size:.95rem;min-width:0}button{width:100%;padding:.8rem 1.2rem;border:1px solid #1A1A1A;background:#1A1A1A;color:#FAF9F6;font-family:inherit;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;cursor:pointer}a{display:inline-block;margin-top:1.25rem;color:#6E6A63;font-size:.82rem}</style></head><body><main><h1>Abrir Gerenciador</h1><p>Digite o endereço do seu arquivo pessoal para entrar com código no e-mail.</p><form onsubmit="event.preventDefault();const s=document.getElementById('s').value.trim().toLowerCase().replace(/[^a-z0-9-]/g,'');if(s)location.href='/'+s+'/editor';"><div><span>arquivopessoal.de/</span><input id="s" required placeholder="joaofaissal" autocomplete="off"/></div><button type="submit">Continuar para o editor</button></form><a href="/">← Voltar para a página inicial</a></main></body></html>`,
+        { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } }
+      );
+    }
+
     // 4. Arquivos estáticos reais (style.css, script.js, private-bg.svg, etc.)
     const staticFileCheck = pathname.slice(1);
     if (staticFileCheck.includes(".")) {
@@ -689,7 +758,7 @@ export default {
 
     // 5. Rotas por usuário: /:slug e /:slug/editor
     const userRoute = pathname.match(/^\/([a-z0-9-]+)(?:\/(editor))?\/?$/i);
-    if (userRoute && request.method === "GET") {
+    if (userRoute && (request.method === "GET" || request.method === "HEAD")) {
       const slug = normalizeSlug(userRoute[1]);
       const isEditor = Boolean(userRoute[2]);
 

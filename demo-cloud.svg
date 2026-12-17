@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#FAF9F6"/>
+  <rect width="800" height="44" fill="#FAF9F6" stroke="#E2DED5"/>
+  <text x="24" y="28" font-family="Georgia, serif" font-size="18" fill="#1A1A1A">Arquivo de Beatriz Lima</text>
+  <text x="580" y="27" font-family="sans-serif" font-size="10" letter-spacing="1.2" fill="#1A1A1A" text-decoration="underline">NUVEM</text>
+  <text x="24" y="70" font-family="sans-serif" font-size="9.5" letter-spacing="1" fill="#6E6A63">MOVA O CURSOR PARA EXPLORAR EM PROFUNDIDADE</text>
+
+  <!-- Camada fundo (menores, mais suaves) -->
+  <g opacity="0.72">
+    <rect x="76" y="108" width="112" height="134" fill="#FFFFFF" stroke="#E2DED5"/>
+    <rect x="82" y="114" width="100" height="82" fill="#9B6F2B"/>
+    <text x="84" y="212" font-family="sans-serif" font-size="8.5" fill="#6E6A63">1999</text>
+    <text x="84" y="228" font-family="Georgia, serif" font-size="13" fill="#1A1A1A">Casa da Avó</text>
+
+    <rect x="576" y="96" width="118" height="140" fill="#FFFFFF" stroke="#E2DED5"/>
+    <rect x="582" y="102" width="106" height="86" fill="#335675"/>
+    <text x="584" y="204" font-family="sans-serif" font-size="8.5" fill="#6E6A63">2011</text>
+    <text x="584" y="220" font-family="Georgia, serif" font-size="13" fill="#1A1A1A">Inverno no Sul</text>
+  </g>
+
+  <!-- Camada intermediária -->
+  <g opacity="0.9">
+    <rect x="372" y="118" width="154" height="178" fill="#FFFFFF" stroke="#E2DED5"/>
+    <rect x="380" y="126" width="138" height="112" fill="#2F6655"/>
+    <text x="382" y="256" font-family="sans-serif" font-size="9.5" fill="#6E6A63">2007</text>
+    <text x="382" y="276" font-family="Georgia, serif" font-size="16" fill="#1A1A1A">Trilha da Serra</text>
+
+    <rect x="132" y="294" width="146" height="172" fill="#FFFFFF" stroke="#E2DED5"/>
+    <rect x="140" y="302" width="130" height="106" fill="#6F496B"/>
+    <text x="142" y="426" font-family="sans-serif" font-size="9.5" fill="#6E6A63">2018</text>
+    <text x="142" y="446" font-family="Georgia, serif" font-size="16" fill="#1A1A1A">Noite de Jazz</text>
+  </g>
+
+  <!-- Camada frente (maiores, passando por cima) -->
+  <rect x="202" y="150" width="212" height="244" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <rect x="212" y="160" width="192" height="156" fill="#A4533E"/>
+  <circle cx="348" cy="202" r="24" fill="#F6DFC4" opacity="0.75"/>
+  <text x="214" y="338" font-family="sans-serif" font-size="10.5" letter-spacing="0.8" fill="#6E6A63">2014</text>
+  <text x="214" y="364" font-family="Georgia, serif" font-size="22" fill="#1A1A1A">Verão em Paraty</text>
+
+  <rect x="498" y="218" width="196" height="226" fill="#FFFFFF" stroke="#1A1A1A"/>
+  <rect x="508" y="228" width="176" height="142" fill="#8C6D46"/>
+  <text x="510" y="392" font-family="sans-serif" font-size="10" letter-spacing="0.8" fill="#6E6A63">2022</text>
+  <text x="510" y="416" font-family="Georgia, serif" font-size="20" fill="#1A1A1A">Madrugada em Lisboa</text>
+</svg>

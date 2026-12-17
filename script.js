@@ -47,6 +47,7 @@ const DECADA_CORES = {
 const views = {
   reader: document.getElementById("view-reader"),
   timeline: document.getElementById("view-timeline"),
+  cloud: document.getElementById("view-cloud"),
   map: document.getElementById("view-map"),
   references: document.getElementById("view-references"),
   about: document.getElementById("view-about"),
@@ -72,6 +73,7 @@ const elCycleCounter = document.getElementById("cycle-counter");
 const elNextRandom = document.getElementById("next-random");
 
 const elSlideshowContainer = document.getElementById("slideshow-container");
+const elCloudStage = document.getElementById("cloud-stage");
 const elTimelineDecades = document.getElementById("timeline-decades");
 const elTimelineActiveYear = document.getElementById("timeline-active-year");
 const elTimelineSlider = document.getElementById("timeline-slider");
@@ -89,10 +91,16 @@ const elCreateOtpCode = document.getElementById("create-otp-code");
 const elCreateOtpFeedback = document.getElementById("create-otp-feedback");
 
 const elApp = document.getElementById("app");
+const elEditorFab = document.getElementById("editor-fab");
 const elPrivateScreen = document.getElementById("private-screen");
 const elPrivateParallax = document.getElementById("private-parallax-layer");
+const elPrivateBrandBtn = document.getElementById("private-brand-btn");
 const elPrivateCreateBtn = document.getElementById("private-create-btn");
 const elBrand = document.querySelector(".brand");
+
+if (elEditorFab && CLOUDFLARE_MODE) {
+  elEditorFab.href = ARCHIVE_SLUG ? `/${encodeURIComponent(ARCHIVE_SLUG)}/editor` : "/editor";
+}
 
 const elMobileMenuBtn = document.getElementById("mobile-menu-btn");
 const elMobileMenuOverlay = document.getElementById("mobile-menu-overlay");
@@ -332,7 +340,7 @@ function pararParalaxePrivado() {
 }
 
 function configurarMenuSemArquivo() {
-  ["reader", "timeline", "map", "references"].forEach((viewName) => {
+  ["reader", "timeline", "cloud", "map", "references"].forEach((viewName) => {
     document
       .querySelectorAll(`.nav-btn[data-view="${viewName}"], .mobile-nav-link[data-view="${viewName}"]`)
       .forEach((btn) => {
@@ -346,6 +354,20 @@ function ativarTelaPrivada() {
   if (elApp) elApp.classList.add("hidden");
   elPrivateScreen.classList.remove("hidden");
   iniciarParalaxePrivado();
+}
+
+if (elPrivateBrandBtn) {
+  elPrivateBrandBtn.addEventListener("click", () => {
+    if (CLOUDFLARE_MODE) {
+      window.location.href = "/";
+      return;
+    }
+    pararParalaxePrivado();
+    if (elPrivateScreen) elPrivateScreen.classList.add("hidden");
+    if (elApp) elApp.classList.remove("hidden");
+    if (!arquivoCarregado) configurarMenuSemArquivo();
+    mudarView("about");
+  });
 }
 
 if (elPrivateCreateBtn) {
@@ -412,6 +434,7 @@ async function carregarMemorias() {
     gerarNovaFila();
     proximaAleatoria();
     construirTimeline();
+    construirNuvem();
     construirIndicacoes();
   } catch (err) {
     elTitle.textContent = "Erro ao carregar memórias";
@@ -432,6 +455,12 @@ function mudarView(nomeView) {
   fecharMenuMobile();
   elA11yPanel?.classList.add("hidden");
 
+  if (nomeView === "cloud") {
+    iniciarAnimacaoNuvem();
+  } else {
+    pararAnimacaoNuvem();
+  }
+
   if (nomeView === "map") {
     iniciarMapa();
     setTimeout(() => {
@@ -440,7 +469,7 @@ function mudarView(nomeView) {
         atualizarPinsMapa();
       }
     }, 100);
-  } else {
+  } else if (nomeView !== "cloud") {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
@@ -682,6 +711,171 @@ elTimelineTrack.addEventListener("scroll", () => {
     }
   });
 });
+
+// --- NUVEM DE MEMÓRIAS (PARALAXE E PROFUNDIDADE) ---
+let cloudItems = [];
+let cloudRaf = null;
+let cloudAtiva = false;
+let cloudMouseTargetX = 0;
+let cloudMouseTargetY = 0;
+let cloudMouseCurX = 0;
+let cloudMouseCurY = 0;
+
+function construirNuvem() {
+  if (!elCloudStage) return;
+  elCloudStage.innerHTML = "";
+  cloudItems = [];
+
+  if (!memorias.length) return;
+
+  const total = memorias.length;
+  const cols = Math.max(2, Math.ceil(Math.sqrt(total * 1.4)));
+  const rows = Math.max(2, Math.ceil(total / cols));
+
+  memorias.forEach((mem, idx) => {
+    // Camadas distintas de profundidade (0.24 = fundo, 1.0 = frente)
+    const camadaTipo = idx % 3; // 0 = frente, 1 = meio, 2 = fundo
+    const jitterZ = ((idx * 37) % 19) / 100;
+    const depth =
+      camadaTipo === 0
+        ? Math.min(1, 0.8 + jitterZ * 0.9)
+        : camadaTipo === 1
+          ? 0.5 + jitterZ * 0.9
+          : 0.24 + jitterZ * 0.8;
+
+    const mobile = window.innerWidth <= 900;
+    const larguraBase = mobile ? 105 + depth * 95 : 132 + depth * 135;
+    const tierClass = depth >= 0.78 ? "depth-near" : depth <= 0.44 ? "depth-far" : "depth-mid";
+
+    const card = document.createElement("article");
+    card.className = `cloud-card ${tierClass}`;
+    card.style.width = `${Math.round(larguraBase)}px`;
+    card.style.zIndex = String(Math.round(depth * 100));
+    card.style.opacity = String((0.72 + depth * 0.28).toFixed(2));
+
+    const thumb = obterCapaMemoria(mem);
+    card.innerHTML = `
+      <div class="cloud-card-frame">
+        <img src="${thumb}" alt="${escapeHtml(mem.titulo)}" loading="lazy" />
+      </div>
+      <div class="cloud-card-year">${escapeHtml(String(mem.ano))}</div>
+      <h3 class="cloud-card-title">${escapeHtml(mem.titulo)}</h3>
+    `;
+
+    card.addEventListener("click", () => abrirMemoriaPorIndice(idx));
+    elCloudStage.appendChild(card);
+
+    const col = idx % cols;
+    const row = Math.floor(idx / cols);
+    const jitterX = (((idx * 73) % 100) / 100 - 0.5) * (0.65 / cols);
+    const jitterY = (((idx * 41) % 100) / 100 - 0.5) * (0.65 / rows);
+
+    const nx = 0.08 + ((col + 0.5) / cols) * 0.78 + jitterX;
+    const ny = 0.1 + ((row + 0.5) / rows) * 0.72 + jitterY;
+
+    const ang = ((idx * 137.5) * Math.PI) / 180;
+    const speed = (0.000012 + depth * 0.000022) * (idx % 2 === 0 ? 1 : -1);
+
+    cloudItems.push({
+      el: card,
+      depth,
+      nx,
+      ny,
+      vx: Math.cos(ang) * speed,
+      vy: Math.sin(ang) * speed * 0.65,
+      phaseX: idx * 1.17,
+      phaseY: idx * 0.83
+    });
+  });
+
+  renderizarFrameNuvem(0, 0);
+}
+
+function renderizarFrameNuvem(dt, tempo) {
+  if (!elCloudStage || !cloudItems.length) return;
+  const w = elCloudStage.clientWidth || window.innerWidth;
+  const h = elCloudStage.clientHeight || window.innerHeight;
+  const mobile = w <= 900;
+  const maxParallaxX = mobile ? 55 : 115;
+  const maxParallaxY = mobile ? 40 : 80;
+
+  cloudMouseCurX += (cloudMouseTargetX - cloudMouseCurX) * 0.065;
+  cloudMouseCurY += (cloudMouseTargetY - cloudMouseCurY) * 0.065;
+
+  cloudItems.forEach((item) => {
+    if (!a11yState.motion && dt > 0) {
+      item.nx += item.vx * dt;
+      item.ny += item.vy * dt;
+
+      if (item.nx < -0.14) item.nx = 1.08;
+      if (item.nx > 1.12) item.nx = -0.1;
+      if (item.ny < -0.14) item.ny = 1.04;
+      if (item.ny > 1.08) item.ny = -0.1;
+    }
+
+    const swayX = a11yState.motion ? 0 : Math.sin(tempo * 0.00055 + item.phaseX) * 14 * item.depth;
+    const swayY = a11yState.motion ? 0 : Math.cos(tempo * 0.00048 + item.phaseY) * 11 * item.depth;
+
+    const px =
+      item.nx * (w - 140) +
+      cloudMouseCurX * item.depth * maxParallaxX +
+      swayX;
+    const py =
+      item.ny * (h - 170) +
+      52 +
+      cloudMouseCurY * item.depth * maxParallaxY +
+      swayY;
+
+    item.el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+  });
+}
+
+function iniciarAnimacaoNuvem() {
+  if (cloudAtiva || !elCloudStage) return;
+  if (!cloudItems.length && memorias.length) construirNuvem();
+  cloudAtiva = true;
+  let last = performance.now();
+
+  const loop = (now) => {
+    if (!cloudAtiva) return;
+    const dt = Math.min(50, now - last);
+    last = now;
+    renderizarFrameNuvem(dt, now);
+    cloudRaf = requestAnimationFrame(loop);
+  };
+  cloudRaf = requestAnimationFrame(loop);
+}
+
+function pararAnimacaoNuvem() {
+  cloudAtiva = false;
+  if (cloudRaf) {
+    cancelAnimationFrame(cloudRaf);
+    cloudRaf = null;
+  }
+}
+
+if (elCloudStage) {
+  elCloudStage.addEventListener(
+    "mousemove",
+    (e) => {
+      const rect = elCloudStage.getBoundingClientRect();
+      cloudMouseTargetX = -((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      cloudMouseTargetY = -((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    },
+    { passive: true }
+  );
+
+  elCloudStage.addEventListener(
+    "touchmove",
+    (e) => {
+      if (!e.touches.length) return;
+      const rect = elCloudStage.getBoundingClientRect();
+      cloudMouseTargetX = -((e.touches[0].clientX - rect.left) / rect.width - 0.5) * 2;
+      cloudMouseTargetY = -((e.touches[0].clientY - rect.top) / rect.height - 0.5) * 2;
+    },
+    { passive: true }
+  );
+}
 
 // --- INDICAÇÕES (REFERÊNCIAS) ---
 function construirIndicacoes() {
@@ -1010,7 +1204,12 @@ if (elCreateForm) {
         elCreateOtpCode?.focus();
       }
     } catch (err) {
-      elCreateFeedback.textContent = `Erro ao iniciar criação: ${err.message}`;
+      pendingSlug = "";
+      pendingEmail = "";
+      elCreateForm.reset();
+      if (elCreateOtpForm) elCreateOtpForm.classList.add("hidden");
+      if (elCreateOtpFeedback) elCreateOtpFeedback.classList.add("hidden");
+      elCreateFeedback.textContent = `Erro ao iniciar criação: ${err.message}. Os dados informados foram descartados e nenhuma conta foi criada.`;
       elCreateFeedback.classList.remove("hidden");
     } finally {
       if (btn) btn.disabled = false;

@@ -1056,7 +1056,24 @@ body {
   justify-content: space-between;
   align-items: center;
   text-align: center;
-  padding: clamp(3rem, 8vh, 6rem) 2rem clamp(2.5rem, 6vh, 4rem);
+  padding: 1rem 2rem clamp(2.5rem, 6vh, 4rem);
+}
+
+.private-header {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  min-height: 40px;
+}
+
+.private-brand {
+  background: none;
+  border: none;
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  color: #1A1A1A;
+  cursor: pointer;
 }
 
 .private-message {
@@ -1590,6 +1607,122 @@ body {
   color: var(--muted);
 }
 
+/* VIEW 2B: Nuvem Flutuante com Paralaxe */
+.cloud-view {
+  position: relative;
+  height: calc(100vh - var(--nav-h));
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.cloud-hud {
+  position: relative;
+  z-index: 120;
+  padding: 0.9rem 2rem 0.25rem;
+  pointer-events: none;
+}
+
+.cloud-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.cloud-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 0.55rem;
+  cursor: pointer;
+  user-select: none;
+  will-change: transform;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.08);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-theme="dark"] .cloud-card {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+}
+
+.cloud-card:hover {
+  border-color: var(--text);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
+}
+
+.cloud-card-frame {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--media-bg);
+  overflow: hidden;
+  margin-bottom: 0.5rem;
+}
+
+.cloud-card-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.cloud-card-year {
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.15rem;
+}
+
+.cloud-card-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.15rem;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.cloud-card.depth-near .cloud-card-title {
+  font-size: 1.35rem;
+}
+
+.cloud-card.depth-far .cloud-card-title {
+  font-size: 0.98rem;
+}
+
+/* Botão flutuante do Editor */
+.editor-fab {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1500;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.95rem;
+  background: var(--nav-bg);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.editor-fab:hover {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
 /* Responsivo */
 @media (max-width: 900px) {
   .top-nav {
@@ -1604,6 +1737,7 @@ body {
   }
   .timeline-header { padding: 0.75rem 1rem 0.55rem; }
   .timeline-ruler-wrap { max-width: none; width: 100%; }
+  .cloud-hud { padding: 0.75rem 1rem 0.25rem; }
   .split-layout { grid-template-columns: 1fr; }
   .media-pane {
     position: relative;
@@ -1614,22 +1748,26 @@ body {
     padding: 1.25rem;
   }
   #slide-image { max-height: 45vh; }
-  .content-pane { min-height: auto; padding: 2.25rem 1.35rem; }
+  .content-pane { min-height: auto; padding: 2.25rem 1.35rem 4.75rem; }
   .memory-text {
     font-size: calc(1.14rem * var(--font-scale));
     line-height: var(--body-leading);
   }
-  .about-view { padding: 2.5rem 1.35rem 4rem; }
+  .about-view { padding: 2.5rem 1.35rem 5rem; }
   .about-text { font-size: calc(1.08rem * var(--font-scale)); }
   .showcase-grid,
   .cta-split,
   .pix-box { grid-template-columns: 1fr; }
   .gallery-card { width: 250px; }
   .gallery-frame { height: 290px; }
+  .editor-fab {
+    right: 0.85rem;
+    bottom: 0.85rem;
+  }
   .privacy-notice {
     left: 0.85rem;
     right: 0.85rem;
-    bottom: 0.85rem;
+    bottom: 4.25rem;
     max-width: none;
   }
 }

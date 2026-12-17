@@ -10,7 +10,7 @@ run_worker_first = true
 [[d1_databases]]
 binding = "DB"
 database_name = "arquivopessoal-db"
-database_id = "PREENCHER_COM_SEU_DATABASE_ID"
+database_id = "e340aa79-6916-4be9-a4c6-b23e583eb1d7"
 
 [[r2_buckets]]
 binding = "MEDIA"
