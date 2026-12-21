@@ -577,11 +577,21 @@ export default {
         }
 
         if (archive.is_public === 0) {
+          const session = await getAuthenticatedSession(request, env, slug);
+          if (!session) {
+            return jsonResponse({
+              slug: archive.slug,
+              titulo: archive.title,
+              privado: true,
+              memories: []
+            });
+          }
           return jsonResponse({
             slug: archive.slug,
             titulo: archive.title,
-            privado: true,
-            memories: []
+            privado: false,
+            ownerViewingPrivate: true,
+            memories
           });
         }
 

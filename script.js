@@ -385,6 +385,7 @@ async function carregarMemorias() {
   try {
     if (CLOUDFLARE_MODE) {
       if (!ARCHIVE_SLUG || ARCHIVE_CFG?.rootLanding) {
+        document.getElementById("root-hero")?.classList.remove("hidden");
         configurarMenuSemArquivo();
         mudarView("create");
         return;
@@ -547,7 +548,7 @@ function renderizarIndicacoesMemoria(mem) {
   elMemoryReferences.classList.remove("hidden");
 }
 
-function atualizarSlideshow() {
+function atualizarSlideshow(direcao = 0) {
   const imagens = memorias[memoriaAtualIndex].imagens || [];
   if (!imagens.length) {
     elImg.src = "";
@@ -555,7 +556,6 @@ function atualizarSlideshow() {
     return;
   }
 
-  elImg.src = imagens[slideAtual];
   const total = imagens.length;
   elSlideCounter.textContent = `${String(slideAtual + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
 
@@ -569,11 +569,32 @@ function atualizarSlideshow() {
       const dot = document.createElement("button");
       dot.className = `dot ${idx === slideAtual ? "active" : ""}`;
       dot.addEventListener("click", () => {
+        const dir = idx > slideAtual ? 1 : idx < slideAtual ? -1 : 0;
         slideAtual = idx;
-        atualizarSlideshow();
+        atualizarSlideshow(dir);
       });
       elSlideDots.appendChild(dot);
     });
+  }
+
+  if (direcao !== 0 && !a11yState.motion) {
+    const outClass = direcao > 0 ? "slide-out-left" : "slide-out-right";
+    const enterClass = direcao > 0 ? "slide-enter-right" : "slide-enter-left";
+    elImg.classList.remove("slide-out-left", "slide-out-right", "slide-enter-left", "slide-enter-right");
+    elImg.classList.add(outClass);
+    setTimeout(() => {
+      elImg.src = imagens[slideAtual];
+      elImg.classList.remove(outClass);
+      elImg.classList.add(enterClass);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          elImg.classList.remove(enterClass);
+        });
+      });
+    }, 150);
+  } else {
+    elImg.classList.remove("slide-out-left", "slide-out-right", "slide-enter-left", "slide-enter-right");
+    elImg.src = imagens[slideAtual];
   }
 }
 
@@ -945,23 +966,52 @@ function construirIndicacoes() {
 }
 
 // --- MAPA INTERATIVO (OpenStreetMap) ---
+function obterLocaisMemoria(mem) {
+  if (Array.isArray(mem.locais) && mem.locais.length) {
+    return mem.locais
+      .map((l) => ({
+        nome: String(l?.nome || "").trim(),
+        coords:
+          Array.isArray(l?.coords) && l.coords.length === 2
+            ? [Number(l.coords[0]), Number(l.coords[1])]
+            : null
+      }))
+      .filter((l) => l.nome);
+  }
+  const nome = String(mem.lugar || "").trim();
+  if (!nome) return [];
+  return [
+    {
+      nome,
+      coords:
+        Array.isArray(mem.coords) && mem.coords.length === 2
+          ? [Number(mem.coords[0]), Number(mem.coords[1])]
+          : null
+    }
+  ];
+}
+
 function obterPontosMapa() {
   const porChave = new Map();
   memorias.forEach((mem, idx) => {
-    if (!Array.isArray(mem.coords) || mem.coords.length !== 2) return;
-    const lat = Number(mem.coords[0]);
-    const lng = Number(mem.coords[1]);
-    if (Number.isNaN(lat) || Number.isNaN(lng)) return;
+    obterLocaisMemoria(mem).forEach((loc) => {
+      if (!Array.isArray(loc.coords) || loc.coords.length !== 2) return;
+      const lat = Number(loc.coords[0]);
+      const lng = Number(loc.coords[1]);
+      if (Number.isNaN(lat) || Number.isNaN(lng)) return;
 
-    const chave = `${mem.lugar}|${lat.toFixed(4)},${lng.toFixed(4)}`;
-    if (!porChave.has(chave)) {
-      porChave.set(chave, {
-        lugar: mem.lugar,
-        coords: [lat, lng],
-        itens: []
-      });
-    }
-    porChave.get(chave).itens.push({ mem, idx });
+      const chave = `${loc.nome}|${lat.toFixed(4)},${lng.toFixed(4)}`;
+      if (!porChave.has(chave)) {
+        porChave.set(chave, {
+          lugar: loc.nome,
+          coords: [lat, lng],
+          itens: []
+        });
+      }
+      if (!porChave.get(chave).itens.some((it) => it.idx === idx)) {
+        porChave.get(chave).itens.push({ mem, idx });
+      }
+    });
   });
   return Array.from(porChave.values());
 }
@@ -1281,7 +1331,9 @@ function abrirFiltro(tipo, valor) {
     .map((mem, idx) => ({ mem, idx }))
     .filter(({ mem }) => {
       if (tipo === "ano") return String(mem.ano) === String(valor);
-      if (tipo === "lugar") return mem.lugar === valor;
+      if (tipo === "lugar") {
+        return obterLocaisMemoria(mem).some((l) => l.nome === valor) || mem.lugar === valor;
+      }
       if (tipo === "tag") return (mem.tags || []).includes(valor);
       return false;
     });
@@ -1440,19 +1492,20 @@ elCity.addEventListener("click", () => abrirFiltro("lugar", memorias[memoriaAtua
 elPrevSlide.addEventListener("click", () => {
   const total = memorias[memoriaAtualIndex].imagens.length;
   slideAtual = (slideAtual - 1 + total) % total;
-  atualizarSlideshow();
+  atualizarSlideshow(-1);
 });
 
 elNextSlide.addEventListener("click", () => {
   const total = memorias[memoriaAtualIndex].imagens.length;
   slideAtual = (slideAtual + 1) % total;
-  atualizarSlideshow();
+  atualizarSlideshow(1);
 });
 
 // Controle por toque (swipe) no slideshow no mobile
 if (elSlideshowContainer) {
   let touchStartX = 0;
   let touchStartY = 0;
+  let touchDragging = false;
 
   elSlideshowContainer.addEventListener(
     "touchstart",
@@ -1460,6 +1513,23 @@ if (elSlideshowContainer) {
       if (!e.touches.length) return;
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
+      touchDragging = true;
+    },
+    { passive: true }
+  );
+
+  elSlideshowContainer.addEventListener(
+    "touchmove",
+    (e) => {
+      if (!touchDragging || !e.touches.length || a11yState.motion) return;
+      const total = memorias[memoriaAtualIndex]?.imagens?.length || 0;
+      if (total <= 1) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        elImg.style.transition = "none";
+        elImg.style.transform = `translateX(${dx * 0.35}px)`;
+      }
     },
     { passive: true }
   );
@@ -1467,6 +1537,9 @@ if (elSlideshowContainer) {
   elSlideshowContainer.addEventListener(
     "touchend",
     (e) => {
+      touchDragging = false;
+      elImg.style.transition = "";
+      elImg.style.transform = "";
       if (!e.changedTouches.length) return;
       const total = memorias[memoriaAtualIndex]?.imagens?.length || 0;
       if (total <= 1) return;

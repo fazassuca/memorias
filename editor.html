@@ -11,13 +11,13 @@
       --muted: #6E6A63; --border: #E2DED5;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Manrope', sans-serif; background: var(--bg); color: var(--text); max-width: 1020px; margin: 0 auto; padding: 3rem 1.5rem; }
+    body { font-family: 'Manrope', sans-serif; background: var(--bg); color: var(--text); max-width: 1060px; margin: 0 auto; padding: 3rem 1.5rem; }
     .hidden { display: none !important; }
     h1 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 3rem; margin-bottom: 0.4rem; }
     .subtitle { color: var(--muted); margin-bottom: 2rem; font-size: 0.9rem; }
     .topbar { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-    .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; }
-    label { display: block; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 1.1rem 0 0.35rem; }
+    .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 3rem; }
+    label { display: block; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 1.15rem 0 0.35rem; }
     input, textarea { width: 100%; padding: 0.75rem; border: 1px solid var(--border); background: var(--card); font-family: inherit; font-size: 0.95rem; color: var(--text); }
     textarea { min-height: 150px; resize: vertical; line-height: 1.6; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -25,9 +25,6 @@
     button { padding: 0.75rem 1.25rem; border: 1px solid var(--text); background: var(--text); color: var(--bg); font-family: inherit; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; cursor: pointer; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.secondary { background: transparent; color: var(--text); }
-    .list-item { border-bottom: 1px solid var(--border); padding: 0.9rem 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-    .list-item strong { font-family: 'Instrument Serif', serif; font-size: 1.35rem; font-weight: 400; display: block; }
-    .list-item span { font-size: 0.78rem; color: var(--muted); }
     .small-btn { padding: 0.35rem 0.65rem; font-size: 0.72rem; }
     .hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.35rem; }
     .status-bar { padding: 0.75rem 1rem; border: 1px solid var(--border); background: var(--card); font-size: 0.85rem; margin-bottom: 1.5rem; }
@@ -77,35 +74,171 @@
       color: var(--bg);
     }
 
-    /* Tags clicáveis */
+    /* Localizações com autocomplete */
+    .location-input-wrap {
+      position: relative;
+      display: flex;
+      gap: 0.5rem;
+      align-items: stretch;
+    }
+    .location-input-wrap input {
+      flex: 1;
+    }
+    .add-loc-btn {
+      padding: 0 1rem;
+      font-size: 1.15rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .location-suggestions {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 48px;
+      z-index: 40;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: none;
+      max-height: 220px;
+      overflow-y: auto;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+    }
+    .location-suggestion-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 0.75rem;
+      font-size: 0.82rem;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .location-suggestion-item:hover {
+      background: #EFECE6;
+    }
+    .location-suggestion-item small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.72rem;
+      margin-top: 0.15rem;
+    }
+    .location-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.55rem;
+    }
+    .location-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.65rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.8rem;
+    }
+    .location-chip button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      padding: 0;
+      font-size: 0.8rem;
+      line-height: 1;
+    }
+    .location-chip button:hover {
+      color: #a33b3b;
+    }
+
+    /* Tags clicáveis + edição/exclusão global */
+    .saved-tags-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.55rem;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
     .saved-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.4rem;
-      margin-top: 0.6rem;
+      gap: 0.45rem;
+      margin-top: 0.5rem;
+    }
+    .tag-pill-wrap {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--card);
+      overflow: hidden;
+    }
+    .tag-pill-wrap.active {
+      background: var(--text);
+      border-color: var(--text);
     }
     .tag-pill {
-      padding: 0.28rem 0.7rem;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card);
+      padding: 0.28rem 0.55rem 0.28rem 0.72rem;
+      border: none;
+      background: transparent;
       color: var(--muted);
       font-size: 0.76rem;
       text-transform: none;
       letter-spacing: 0;
-      transition: all 0.15s ease;
     }
-    .tag-pill:hover {
-      border-color: var(--text);
+    .tag-pill-wrap.active .tag-pill {
+      color: var(--bg);
+    }
+    .tag-action-btn {
+      padding: 0.24rem 0.42rem;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.68rem;
+      line-height: 1;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .tag-pill-wrap.active .tag-action-btn {
+      color: rgba(250, 249, 246, 0.8);
+    }
+    .tag-action-btn:hover {
       color: var(--text);
     }
-    .tag-pill.active {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
+    .tag-action-btn.del:hover {
+      color: #a33b3b;
     }
 
-    /* Preview das fotos */
+    /* Zona de Drag and Drop para Upload */
+    .dropzone {
+      border: 1.5px dashed var(--border);
+      background: var(--card);
+      padding: 1.4rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .dropzone:hover,
+    .dropzone.drag-over {
+      border-color: var(--text);
+      background: #EFECE6;
+    }
+    .dropzone strong {
+      display: block;
+      font-size: 0.86rem;
+      margin-bottom: 0.25rem;
+    }
+    .dropzone span {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .dropzone input[type="file"] {
+      display: none;
+    }
+
+    /* Preview das fotos com reordenação por drag-and-drop */
     .preview-header {
       display: flex;
       justify-content: space-between;
@@ -135,7 +268,16 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: border-color 0.15s ease;
+      cursor: grab;
+      transition: border-color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+    }
+    .preview-card.dragging {
+      opacity: 0.45;
+      cursor: grabbing;
+    }
+    .preview-card.drag-target {
+      border-color: var(--text);
+      transform: scale(1.02);
     }
     .preview-card.is-cover {
       border-color: var(--text);
@@ -153,6 +295,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
     }
     .preview-remove {
       position: absolute;
@@ -195,6 +338,26 @@
       color: var(--bg);
       border-top-color: var(--text);
     }
+
+    /* Lista de memórias agrupada por ano */
+    .year-group-header {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.65rem;
+      font-weight: 400;
+      padding: 1.15rem 0 0.35rem;
+      border-bottom: 1px solid var(--text);
+      margin-top: 0.5rem;
+    }
+    .list-item {
+      border-bottom: 1px solid var(--border);
+      padding: 0.8rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .list-item strong { font-family: 'Instrument Serif', serif; font-size: 1.28rem; font-weight: 400; display: block; }
+    .list-item span { font-size: 0.76rem; color: var(--muted); }
 
     /* Indicações no editor */
     .ref-editor-list {
@@ -295,8 +458,12 @@
       <form id="editor-form">
         <input type="hidden" id="edit-index" value="-1" />
 
-        <label>Título</label>
-        <input type="text" id="titulo" required placeholder="Ex: Verão na casa de praia" />
+        <div class="row">
+          <div style="grid-column: 1 / -1;">
+            <label>Título</label>
+            <input type="text" id="titulo" required placeholder="Ex: Verão na casa de praia" />
+          </div>
+        </div>
 
         <div class="row">
           <div>
@@ -304,38 +471,34 @@
             <input type="number" id="ano" required placeholder="2024" />
           </div>
           <div>
-            <label>Lugar / Cidade</label>
-            <input type="text" id="lugar" required placeholder="João Pessoa" />
+            <label>Localizações (cidade, estado ou país)</label>
+            <div class="location-input-wrap">
+              <input type="text" id="lugar-input" placeholder="Digite para buscar (ex: Recife, Canadá...)" autocomplete="off" />
+              <button type="button" id="add-loc-btn" class="secondary add-loc-btn" title="Adicionar localização">+</button>
+              <div id="location-suggestions" class="location-suggestions hidden"></div>
+            </div>
           </div>
         </div>
+        <div id="location-chips" class="location-chips"></div>
+        <p id="geo-status" class="hint">Selecione uma sugestão da lista ou clique em + para adicionar mais de um lugar (as coordenadas são preenchidas automaticamente).</p>
 
-        <div class="row" style="align-items: end;">
-          <div>
-            <label>Latitude / Longitude (Mapa)</label>
-            <input type="text" id="coords" placeholder="-7.1195, -34.8450" />
-          </div>
-          <div>
-            <button type="button" class="secondary" id="geo-btn" style="width:100%;">Buscar coordenadas</button>
-          </div>
-        </div>
-        <p id="geo-status" class="hint">Digite a cidade acima e clique em "Buscar coordenadas".</p>
-
-        <label>Tags (clique nas usadas ou digite novas separadas por vírgula)</label>
+        <label>Tags (clique para usar, ✎ para renomear ou ✕ para excluir de todas as memórias)</label>
         <input type="text" id="tags" placeholder="família, viagem, verão" />
         <div id="saved-tags" class="saved-tags"></div>
 
-        <label id="upload-label">Enviar fotos direto para o GitHub (pasta imagens/)</label>
-        <input type="file" id="file-picker" multiple accept="image/*" />
-        <p id="upload-status" class="hint">As fotos selecionadas serão otimizadas (máx. 1600px, JPEG), verificadas contra duplicatas e enviadas (limite de 40 fotos por memória).</p>
+        <label id="upload-label">Fotos da memória</label>
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Clique ou arraste fotos aqui">
+          <strong>Arraste as fotos para cá ou clique para selecionar</strong>
+          <span>Otimização automática (máx. 1600px, JPEG), proteção contra duplicatas e limite de 40 fotos por memória.</span>
+          <input type="file" id="file-picker" multiple accept="image/*" />
+        </div>
+        <p id="upload-status" class="hint">Arraste os cards abaixo para organizar a ordem das fotos no carrossel.</p>
 
         <div class="preview-header">
-          <span>Fotos da memória (clique em ★ para definir a capa na timeline ou ✕ para remover)</span>
+          <span>Ordem no carrossel (arraste para reordenar · ★ Capa na timeline · ✕ Remover)</span>
           <span id="photo-count-badge" class="photo-count-badge">0 / 40 fotos</span>
         </div>
         <div id="image-preview-grid" class="image-preview-grid hidden"></div>
-
-        <label>Caminhos ou links das imagens (um por linha)</label>
-        <textarea id="imagens" style="min-height: 85px;" placeholder="imagens/foto-01.jpg&#10;https://..."></textarea>
 
         <label>Texto da história</label>
         <div class="editor-toolbar">
@@ -367,7 +530,7 @@
       </form>
 
       <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
           <strong id="count-label">Carregando...</strong>
         </div>
         <div id="memory-list"></div>
@@ -380,7 +543,6 @@
     const CLOUDFLARE_MODE = Boolean(ARCHIVE_CFG && ARCHIVE_CFG.mode === "cloudflare");
     const ARCHIVE_SLUG = (ARCHIVE_CFG && ARCHIVE_CFG.slug) || "";
 
-    // === PREENCHA COM OS DADOS DO SEU REPOSITÓRIO (MODO GITHUB PAGES) ===
     const CONFIG = {
       owner: "fazassuca",
       repo: "memorias",
@@ -392,16 +554,22 @@
     const MAX_FOTOS_MEMORIA = 40;
     const MAX_IMG_DIM = 1600;
     const JPEG_QUALITY = 0.82;
-    const UPLOAD_HINT_PADRAO = "As fotos selecionadas serão otimizadas (máx. 1600px, JPEG), verificadas contra duplicatas e enviadas (limite de 40 fotos por memória).";
+    const UPLOAD_HINT_PADRAO = "Arraste os cards abaixo para organizar a ordem das fotos no carrossel.";
 
     let token = localStorage.getItem("diario_gh_token") || "";
     let memorias = [];
     let currentSha = null;
     let configSha = null;
     let siteConfig = { privado: false, titulo: "Arquivo Pessoal" };
+
+    let imagensAtuais = [];
     let capaAtual = "";
     let indicacoesAtuais = [];
+    let locaisAtuais = [];
+    let dragSrcIndex = -1;
     let otpEmailPendente = "";
+    let geoSearchTimer = null;
+    let sugestaoPendente = null;
 
     const hashesSessao = new Map();
     const previewCache = new Map();
@@ -431,11 +599,14 @@
     const form = document.getElementById("editor-form");
     const listEl = document.getElementById("memory-list");
     const countEl = document.getElementById("count-label");
+    const dropzone = document.getElementById("dropzone");
     const filePicker = document.getElementById("file-picker");
-    const imagensField = document.getElementById("imagens");
     const previewGrid = document.getElementById("image-preview-grid");
     const photoCountBadge = document.getElementById("photo-count-badge");
-    const coordsField = document.getElementById("coords");
+    const lugarInput = document.getElementById("lugar-input");
+    const addLocBtn = document.getElementById("add-loc-btn");
+    const locationSuggestions = document.getElementById("location-suggestions");
+    const locationChips = document.getElementById("location-chips");
     const tagsField = document.getElementById("tags");
     const savedTagsEl = document.getElementById("saved-tags");
     const geoStatus = document.getElementById("geo-status");
@@ -454,7 +625,7 @@
       elLoginBtn.textContent = "Enviar código de acesso";
       elEditorSubtitle.textContent = `Suas memórias são salvas em arquivopessoal.de/${ARCHIVE_SLUG}.`;
       elViewSiteLink.href = `/${encodeURIComponent(ARCHIVE_SLUG)}`;
-      elUploadLabel.textContent = "Enviar fotos para o seu Arquivo Pessoal";
+      elUploadLabel.textContent = "Fotos da memória";
     }
 
     function escapeHtml(str) {
@@ -491,7 +662,7 @@
       elVisPublicBtn.classList.toggle("active", !privado);
       elVisPrivateBtn.classList.toggle("active", privado);
       elVisDesc.textContent = privado
-        ? 'Privado — visitantes verão o aviso "Essas memórias estão bem guardadas."'
+        ? "Privado — apenas você, enquanto estiver logado neste editor, consegue visualizar o arquivo. Visitantes verão a tela de aviso."
         : "Público — qualquer pessoa com o link pode ver suas memórias.";
     }
 
@@ -527,7 +698,7 @@
         }
         mostrarStatus(
           siteConfig.privado
-            ? "Arquivo definido como PRIVADO. A página pública exibirá a tela de aviso."
+            ? "Arquivo definido como PRIVADO. Apenas você (enquanto estiver logado no editor) consegue visualizar; visitantes verão a tela de aviso."
             : "Arquivo definido como PÚBLICO.",
           "ok"
         );
@@ -621,12 +792,8 @@
             if (res.ok) {
               const data = await res.json();
               (data.files || []).forEach((item) => {
-                if (item.url && item.baseName) {
-                  repoImagensPorBase.set(item.baseName, item.url);
-                }
-                if (item.sha256 && item.url) {
-                  hashesSessao.set(item.sha256, item.url);
-                }
+                if (item.url && item.baseName) repoImagensPorBase.set(item.baseName, item.url);
+                if (item.sha256 && item.url) hashesSessao.set(item.sha256, item.url);
               });
             }
             repoIndiceCarregado = true;
@@ -652,9 +819,7 @@
               registrarCaminhosNoIndice(lista.filter((item) => item.type === "file").map((item) => item.path));
             }
             repoIndiceCarregado = true;
-          } catch {
-            // Pasta imagens/ pode ainda não existir
-          }
+          } catch {}
         } finally {
           repoIndicePromise = null;
         }
@@ -724,12 +889,191 @@
       mostrarStatus("Salvo com sucesso! O site público atualizará em cerca de 1 a 3 minutos.", "ok");
     }
 
-    // --- TAGS SALVAS / CLICÁVEIS ---
+    // --- LOCALIZAÇÕES (AUTOCOMPLETE + MÚLTIPLOS LOCAIS) ---
+    function formatarNomeCurtoNominatim(item) {
+      const a = item.address || {};
+      const cidade = a.city || a.town || a.village || a.municipality || a.hamlet || "";
+      const estado = a.state || a.region || "";
+      const pais = a.country || "";
+      if (cidade && pais) return `${cidade}, ${pais}`;
+      if (estado && pais) return `${estado}, ${pais}`;
+      if (pais) return pais;
+      return String(item.display_name || "").split(",").slice(0, 2).join(",").trim();
+    }
+
+    async function buscarLocalizacaoNominatim(query) {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&q=${encodeURIComponent(query)}`
+      );
+      if (!res.ok) return [];
+      return res.json();
+    }
+
+    function renderLocationChips() {
+      locationChips.innerHTML = "";
+      locaisAtuais.forEach((loc, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "location-chip";
+        const coordsTxt = Array.isArray(loc.coords) ? "" : " (sem coordenadas)";
+        chip.innerHTML = `<span>${escapeHtml(loc.nome)}${coordsTxt}</span>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.title = "Remover localização";
+        btn.textContent = "✕";
+        btn.addEventListener("click", () => {
+          locaisAtuais.splice(idx, 1);
+          renderLocationChips();
+        });
+        chip.appendChild(btn);
+        locationChips.appendChild(chip);
+      });
+    }
+
+    function adicionarLocal(nome, coords = null) {
+      const limpo = String(nome || "").trim();
+      if (!limpo) return;
+      if (!locaisAtuais.some((l) => l.nome.toLowerCase() === limpo.toLowerCase())) {
+        locaisAtuais.push({ nome: limpo, coords });
+        renderLocationChips();
+      }
+      lugarInput.value = "";
+      sugestaoPendente = null;
+      locationSuggestions.classList.add("hidden");
+      locationSuggestions.innerHTML = "";
+    }
+
+    async function adicionarLocalDigitado() {
+      const texto = lugarInput.value.trim();
+      if (!texto) return;
+      if (sugestaoPendente && sugestaoPendente.nome.toLowerCase() === texto.toLowerCase()) {
+        adicionarLocal(sugestaoPendente.nome, sugestaoPendente.coords);
+        return;
+      }
+      geoStatus.textContent = `Buscando coordenadas para "${texto}"...`;
+      try {
+        const resultados = await buscarLocalizacaoNominatim(texto);
+        if (resultados.length > 0) {
+          const top = resultados[0];
+          const coords = [Number(Number(top.lat).toFixed(4)), Number(Number(top.lon).toFixed(4))];
+          adicionarLocal(texto, coords);
+          geoStatus.textContent = `Local adicionado com coordenadas (${coords[0]}, ${coords[1]}).`;
+        } else {
+          adicionarLocal(texto, null);
+          geoStatus.textContent = "Local adicionado (não encontrado no mapa automático).";
+        }
+      } catch {
+        adicionarLocal(texto, null);
+        geoStatus.textContent = "Local adicionado.";
+      }
+    }
+
+    lugarInput.addEventListener("input", () => {
+      const q = lugarInput.value.trim();
+      sugestaoPendente = null;
+      clearTimeout(geoSearchTimer);
+      if (q.length < 2) {
+        locationSuggestions.classList.add("hidden");
+        locationSuggestions.innerHTML = "";
+        return;
+      }
+      geoSearchTimer = setTimeout(async () => {
+        try {
+          const resultados = await buscarLocalizacaoNominatim(q);
+          locationSuggestions.innerHTML = "";
+          if (!resultados.length) {
+            locationSuggestions.classList.add("hidden");
+            return;
+          }
+          resultados.forEach((item) => {
+            const nomeCurto = formatarNomeCurtoNominatim(item);
+            const coords = [Number(Number(item.lat).toFixed(4)), Number(Number(item.lon).toFixed(4))];
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "location-suggestion-item";
+            btn.innerHTML = `${escapeHtml(nomeCurto)}<small>${escapeHtml(item.display_name || "")}</small>`;
+            btn.addEventListener("click", () => {
+              adicionarLocal(nomeCurto, coords);
+              geoStatus.textContent = `Adicionado: ${nomeCurto}`;
+            });
+            locationSuggestions.appendChild(btn);
+          });
+          locationSuggestions.classList.remove("hidden");
+        } catch {}
+      }, 320);
+    });
+
+    lugarInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        adicionarLocalDigitado();
+      }
+    });
+
+    addLocBtn.addEventListener("click", adicionarLocalDigitado);
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".location-input-wrap")) {
+        locationSuggestions.classList.add("hidden");
+      }
+    });
+
+    // --- TAGS CLICÁVEIS + EDIÇÃO/EXCLUSÃO GLOBAL ---
     function getTagsAtuais() {
       return tagsField.value
         .split(",")
         .map((t) => t.trim())
         .filter(Boolean);
+    }
+
+    async function renomearTagGlobal(tagAntiga) {
+      const novoNome = prompt(`Renomear a tag "#${tagAntiga}" em todas as memórias para:`, tagAntiga);
+      if (!novoNome) return;
+      const limpa = novoNome.trim();
+      if (!limpa || limpa === tagAntiga) return;
+
+      memorias.forEach((m) => {
+        if (!Array.isArray(m.tags)) return;
+        const atualizadas = [];
+        m.tags.forEach((t) => {
+          const valor = t.toLowerCase() === tagAntiga.toLowerCase() ? limpa : t;
+          if (!atualizadas.some((x) => x.toLowerCase() === valor.toLowerCase())) {
+            atualizadas.push(valor);
+          }
+        });
+        m.tags = atualizadas;
+      });
+
+      const atuais = getTagsAtuais().map((t) => (t.toLowerCase() === tagAntiga.toLowerCase() ? limpa : t));
+      tagsField.value = [...new Set(atuais)].join(", ");
+
+      try {
+        await salvarNoServidor(`Renomeia tag #${tagAntiga} para #${limpa}`);
+        renderSavedTags();
+        renderList();
+      } catch (err) {
+        mostrarStatus(`Erro ao renomear tag: ${err.message}`, "err");
+      }
+    }
+
+    async function excluirTagGlobal(tagAlvo) {
+      if (!confirm(`Excluir a tag "#${tagAlvo}" de TODAS as memórias cadastradas?`)) return;
+
+      memorias.forEach((m) => {
+        if (Array.isArray(m.tags)) {
+          m.tags = m.tags.filter((t) => t.toLowerCase() !== tagAlvo.toLowerCase());
+        }
+      });
+
+      const atuais = getTagsAtuais().filter((t) => t.toLowerCase() !== tagAlvo.toLowerCase());
+      tagsField.value = atuais.join(", ");
+
+      try {
+        await salvarNoServidor(`Remove tag #${tagAlvo} de todas as memórias`);
+        renderSavedTags();
+        renderList();
+      } catch (err) {
+        mostrarStatus(`Erro ao excluir tag: ${err.message}`, "err");
+      }
     }
 
     function renderSavedTags() {
@@ -746,12 +1090,39 @@
 
       savedTagsEl.innerHTML = "";
       ordenadas.forEach((tag) => {
+        const wrap = document.createElement("span");
+        wrap.className = `tag-pill-wrap ${selecionadas.has(tag.toLowerCase()) ? "active" : ""}`;
+
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `tag-pill ${selecionadas.has(tag.toLowerCase()) ? "active" : ""}`;
+        btn.className = "tag-pill";
         btn.textContent = `#${tag}`;
         btn.addEventListener("click", () => toggleTag(tag));
-        savedTagsEl.appendChild(btn);
+
+        const btnEdit = document.createElement("button");
+        btnEdit.type = "button";
+        btnEdit.className = "tag-action-btn";
+        btnEdit.title = `Renomear #${tag} em todas as memórias`;
+        btnEdit.textContent = "✎";
+        btnEdit.addEventListener("click", (e) => {
+          e.stopPropagation();
+          renomearTagGlobal(tag);
+        });
+
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "tag-action-btn del";
+        btnDel.title = `Excluir #${tag} de todas as memórias`;
+        btnDel.textContent = "✕";
+        btnDel.addEventListener("click", (e) => {
+          e.stopPropagation();
+          excluirTagGlobal(tag);
+        });
+
+        wrap.appendChild(btn);
+        wrap.appendChild(btnEdit);
+        wrap.appendChild(btnDel);
+        savedTagsEl.appendChild(wrap);
       });
     }
 
@@ -769,16 +1140,7 @@
 
     tagsField.addEventListener("input", renderSavedTags);
 
-    // --- PREVIEW, CAPA E REMOÇÃO DE IMAGENS ---
-    function getImagensAtuais() {
-      return [...new Set(
-        imagensField.value
-          .split("\n")
-          .map((l) => l.trim())
-          .filter(Boolean)
-      )];
-    }
-
+    // --- PREVIEW, REORDENAÇÃO POR DRAG-AND-DROP, CAPA E REMOÇÃO ---
     function resolverSrcPreview(caminho) {
       if (previewCache.has(caminho)) return previewCache.get(caminho);
       return caminho;
@@ -791,7 +1153,7 @@
     }
 
     function renderImagePreviews() {
-      const caminhos = getImagensAtuais();
+      const caminhos = imagensAtuais;
       photoCountBadge.textContent = `${caminhos.length} / ${MAX_FOTOS_MEMORIA} fotos`;
       photoCountBadge.classList.toggle("limit-hit", caminhos.length >= MAX_FOTOS_MEMORIA);
 
@@ -807,10 +1169,43 @@
       }
 
       previewGrid.classList.remove("hidden");
-      caminhos.forEach((caminho) => {
+      caminhos.forEach((caminho, idx) => {
         const isCover = caminho === capaEfetiva;
         const card = document.createElement("div");
         card.className = `preview-card${isCover ? " is-cover" : ""}`;
+        card.draggable = true;
+        card.dataset.index = String(idx);
+
+        card.addEventListener("dragstart", (e) => {
+          dragSrcIndex = idx;
+          card.classList.add("dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", String(idx));
+          }
+        });
+        card.addEventListener("dragend", () => {
+          dragSrcIndex = -1;
+          card.classList.remove("dragging");
+          previewGrid.querySelectorAll(".drag-target").forEach((el) => el.classList.remove("drag-target"));
+        });
+        card.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          if (dragSrcIndex !== -1 && dragSrcIndex !== idx) {
+            card.classList.add("drag-target");
+          }
+        });
+        card.addEventListener("dragleave", () => {
+          card.classList.remove("drag-target");
+        });
+        card.addEventListener("drop", (e) => {
+          e.preventDefault();
+          card.classList.remove("drag-target");
+          if (dragSrcIndex === -1 || dragSrcIndex === idx) return;
+          const [movida] = imagensAtuais.splice(dragSrcIndex, 1);
+          imagensAtuais.splice(idx, 0, movida);
+          renderImagePreviews();
+        });
 
         const thumbWrap = document.createElement("div");
         thumbWrap.className = "preview-thumb-wrap";
@@ -833,11 +1228,11 @@
         btnRemove.title = "Remover foto desta memória";
         btnRemove.setAttribute("aria-label", "Remover foto");
         btnRemove.textContent = "✕";
-        btnRemove.addEventListener("click", () => {
-          const restantes = getImagensAtuais().filter((item) => item !== caminho);
-          imagensField.value = restantes.join("\n");
+        btnRemove.addEventListener("click", (e) => {
+          e.stopPropagation();
+          imagensAtuais.splice(idx, 1);
           if (capaAtual === caminho) {
-            capaAtual = restantes[0] || "";
+            capaAtual = imagensAtuais[0] || "";
           }
           renderImagePreviews();
         });
@@ -849,7 +1244,8 @@
         btnCover.type = "button";
         btnCover.className = "preview-cover-btn";
         btnCover.textContent = isCover ? "★ Capa" : "Definir capa";
-        btnCover.addEventListener("click", () => {
+        btnCover.addEventListener("click", (e) => {
+          e.stopPropagation();
           capaAtual = caminho;
           renderImagePreviews();
         });
@@ -859,8 +1255,6 @@
         previewGrid.appendChild(card);
       });
     }
-
-    imagensField.addEventListener("input", renderImagePreviews);
 
     // --- INDICAÇÕES (REFERÊNCIAS) ---
     function renderIndicacoesEditor() {
@@ -949,9 +1343,7 @@
           elLoginScreen.classList.add("hidden");
           elEditorApp.classList.remove("hidden");
         }
-      } catch {
-        // Permanece na tela de login
-      }
+      } catch {}
     }
 
     elLoginForm.addEventListener("submit", async (e) => {
@@ -1021,7 +1413,7 @@
       location.reload();
     });
 
-    // --- UPLOAD E COMPRESSÃO DE IMAGENS ---
+    // --- UPLOAD E COMPRESSÃO DE IMAGENS (CLICK OU DRAG-AND-DROP) ---
     function normalizarBaseImagem(caminho) {
       const arquivo = caminho.split("/").pop().split("?")[0];
       const semPrefixo = arquivo.replace(/^\d{13}-(?:\d+-)?/, "");
@@ -1100,17 +1492,15 @@
         if (comprimido && comprimido.size < file.size) {
           return { blob: comprimido, ext: "jpg", tamanhoOriginal: file.size, tamanhoFinal: comprimido.size };
         }
-      } catch {
-        // Fallback para formatos não decodificados pelo navegador (ex.: HEIC)
-      } finally {
+      } catch {} finally {
         URL.revokeObjectURL(objectUrl);
       }
 
       return { blob: file, ext: extOriginal, tamanhoOriginal: file.size, tamanhoFinal: file.size };
     }
 
-    filePicker.addEventListener("change", async () => {
-      const files = Array.from(filePicker.files);
+    async function processarArquivosUpload(fileList) {
+      const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
       if (!files.length) return;
 
       filePicker.disabled = true;
@@ -1122,10 +1512,9 @@
       let totalOriginal = 0;
       let totalFinal = 0;
 
-      const caminhosAtuais = getImagensAtuais();
-      const basesExistentes = new Set(caminhosAtuais.map(normalizarBaseImagem));
-      const caminhosSet = new Set(caminhosAtuais);
-      let totalFotosNaMemoria = caminhosAtuais.length;
+      const basesExistentes = new Set(imagensAtuais.map(normalizarBaseImagem));
+      const caminhosSet = new Set(imagensAtuais);
+      let totalFotosNaMemoria = imagensAtuais.length;
 
       try {
         uploadStatus.textContent = "Verificando fotos já existentes no repositório...";
@@ -1221,8 +1610,7 @@
 
         const novosCaminhos = [...enviados, ...reutilizados];
         if (novosCaminhos.length) {
-          const atual = imagensField.value.trim();
-          imagensField.value = atual ? atual + "\n" + novosCaminhos.join("\n") : novosCaminhos.join("\n");
+          imagensAtuais = [...imagensAtuais, ...novosCaminhos];
         }
         renderImagePreviews();
 
@@ -1243,43 +1631,51 @@
         if (bloqueadasLimite > 0) {
           partesStatus.push(`${bloqueadasLimite} ignorada(s) pelo limite de ${MAX_FOTOS_MEMORIA} fotos por memória`);
         }
-        if (partesStatus.length) {
-          uploadStatus.textContent = partesStatus.join(" · ") + ".";
-        } else {
-          uploadStatus.textContent = UPLOAD_HINT_PADRAO;
-        }
+        uploadStatus.textContent = partesStatus.length ? partesStatus.join(" · ") + "." : UPLOAD_HINT_PADRAO;
       } finally {
         filePicker.value = "";
         filePicker.disabled = false;
         saveBtn.disabled = false;
       }
-    });
+    }
 
-    // --- BUSCA DE COORDENADAS ---
-    document.getElementById("geo-btn").addEventListener("click", async () => {
-      const cidade = document.getElementById("lugar").value.trim();
-      if (!cidade) { geoStatus.textContent = "Digite o lugar primeiro."; return; }
-      geoStatus.textContent = "Buscando...";
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(cidade)}`);
-        const data = await res.json();
-        if (data.length > 0) {
-          coordsField.value = `${Number(data[0].lat).toFixed(4)}, ${Number(data[0].lon).toFixed(4)}`;
-          geoStatus.textContent = `Encontrado: ${data[0].display_name}`;
-        } else {
-          geoStatus.textContent = "Cidade não encontrada. Tente incluir o estado ou país.";
-        }
-      } catch {
-        geoStatus.textContent = "Erro ao buscar coordenadas.";
+    dropzone.addEventListener("click", () => filePicker.click());
+    dropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        filePicker.click();
       }
     });
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("drag-over");
+    });
+    dropzone.addEventListener("dragleave", () => {
+      dropzone.classList.remove("drag-over");
+    });
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("drag-over");
+      if (e.dataTransfer?.files?.length) {
+        processarArquivosUpload(e.dataTransfer.files);
+      }
+    });
+    filePicker.addEventListener("change", () => processarArquivosUpload(filePicker.files));
 
     // --- SALVAR MEMÓRIA ---
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       adicionarIndicacaoDosCampos();
+      if (lugarInput.value.trim()) {
+        await adicionarLocalDigitado();
+      }
 
-      const imagensUnicas = getImagensAtuais();
+      if (!locaisAtuais.length) {
+        mostrarStatus("Adicione pelo menos uma localização para a memória.", "err");
+        return;
+      }
+
+      const imagensUnicas = [...new Set(imagensAtuais)];
       if (imagensUnicas.length > MAX_FOTOS_MEMORIA) {
         mostrarStatus(`Cada memória pode ter no máximo ${MAX_FOTOS_MEMORIA} fotos (atual: ${imagensUnicas.length}). Remova ${imagensUnicas.length - MAX_FOTOS_MEMORIA} foto(s) antes de salvar.`, "err");
         return;
@@ -1287,7 +1683,6 @@
 
       saveBtn.disabled = true;
 
-      const coordsRaw = coordsField.value.split(",").map((n) => parseFloat(n.trim())).filter((n) => !isNaN(n));
       const tagsUnicas = [];
       getTagsAtuais().forEach((t) => {
         if (!tagsUnicas.some((u) => u.toLowerCase() === t.toLowerCase())) {
@@ -1300,11 +1695,14 @@
         .map((r) => ({ nome: (r.nome || "").trim(), autor: (r.autor || "").trim() }))
         .filter((r) => r.nome || r.autor);
 
+      const primeiroComCoords = locaisAtuais.find((l) => Array.isArray(l.coords) && l.coords.length === 2);
+
       const item = {
         titulo: document.getElementById("titulo").value.trim(),
         ano: Number(document.getElementById("ano").value),
-        lugar: document.getElementById("lugar").value.trim(),
-        coords: coordsRaw.length === 2 ? coordsRaw : undefined,
+        lugar: locaisAtuais.map((l) => l.nome).join(" · "),
+        coords: primeiroComCoords ? primeiroComCoords.coords : undefined,
+        locais: locaisAtuais.map((l) => ({ nome: l.nome, coords: l.coords || undefined })),
         tags: tagsUnicas,
         imagens: imagensUnicas,
         capa: capaValida,
@@ -1359,31 +1757,52 @@
       form.reset();
       document.getElementById("edit-index").value = "-1";
       saveBtn.textContent = "Salvar memória";
+      imagensAtuais = [];
       capaAtual = "";
       indicacoesAtuais = [];
+      locaisAtuais = [];
       uploadStatus.textContent = UPLOAD_HINT_PADRAO;
       renderSavedTags();
       renderImagePreviews();
       renderIndicacoesEditor();
+      renderLocationChips();
     }
 
+    // --- LISTA DE MEMÓRIAS AGRUPADA POR ANO ---
     function renderList() {
       countEl.textContent = `${memorias.length} memória(s)`;
       listEl.innerHTML = "";
+
+      const porAno = new Map();
       memorias.forEach((m, i) => {
-        const div = document.createElement("div");
-        div.className = "list-item";
-        div.innerHTML = `
-          <div>
-            <strong>${escapeHtml(m.titulo)}</strong>
-            <span>${escapeHtml(String(m.ano))} · ${escapeHtml(m.lugar)} · ${(m.imagens || []).length} foto(s)</span>
-          </div>
-          <div style="display:flex; gap:0.4rem;">
-            <button type="button" class="secondary small-btn" onclick="editar(${i})">Editar</button>
-            <button type="button" class="secondary small-btn" onclick="remover(${i})">Excluir</button>
-          </div>
-        `;
-        listEl.appendChild(div);
+        const ano = m.ano || "Sem ano";
+        if (!porAno.has(ano)) porAno.set(ano, []);
+        porAno.get(ano).push({ m, i });
+      });
+
+      const anosOrdenados = Array.from(porAno.keys()).sort((a, b) => Number(a) - Number(b));
+
+      anosOrdenados.forEach((ano) => {
+        const header = document.createElement("h3");
+        header.className = "year-group-header";
+        header.textContent = ano;
+        listEl.appendChild(header);
+
+        porAno.get(ano).forEach(({ m, i }) => {
+          const div = document.createElement("div");
+          div.className = "list-item";
+          div.innerHTML = `
+            <div>
+              <strong>${escapeHtml(m.titulo)}</strong>
+              <span>${escapeHtml(m.lugar || "")} · ${(m.imagens || []).length} foto(s)</span>
+            </div>
+            <div style="display:flex; gap:0.4rem;">
+              <button type="button" class="secondary small-btn" onclick="editar(${i})">Editar</button>
+              <button type="button" class="secondary small-btn" onclick="remover(${i})">Excluir</button>
+            </div>
+          `;
+          listEl.appendChild(div);
+        });
       });
     }
 
@@ -1392,11 +1811,20 @@
       document.getElementById("edit-index").value = i;
       document.getElementById("titulo").value = m.titulo;
       document.getElementById("ano").value = m.ano;
-      document.getElementById("lugar").value = m.lugar;
-      coordsField.value = m.coords ? m.coords.join(", ") : "";
       tagsField.value = (m.tags || []).join(", ");
-      imagensField.value = (m.imagens || []).join("\n");
-      capaAtual = m.capa || ((m.imagens || [])[0] || "");
+
+      if (Array.isArray(m.locais) && m.locais.length) {
+        locaisAtuais = m.locais.map((l) => ({ nome: l.nome, coords: l.coords || null }));
+      } else if (m.lugar) {
+        locaisAtuais = [{ nome: m.lugar, coords: m.coords || null }];
+      } else {
+        locaisAtuais = [];
+      }
+      lugarInput.value = "";
+      renderLocationChips();
+
+      imagensAtuais = Array.isArray(m.imagens) ? [...m.imagens] : [];
+      capaAtual = m.capa || (imagensAtuais[0] || "");
       indicacoesAtuais = Array.isArray(m.indicacoes)
         ? m.indicacoes.map((r) => ({ nome: String(r?.nome || ""), autor: String(r?.autor || "") }))
         : [];

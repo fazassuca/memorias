@@ -281,7 +281,30 @@ body {
   max-width: 100%;
   max-height: 78vh;
   object-fit: contain;
-  transition: opacity 0.3s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+  will-change: transform, opacity;
+}
+
+#slide-image.slide-out-left {
+  transform: translateX(-28%);
+  opacity: 0;
+}
+
+#slide-image.slide-out-right {
+  transform: translateX(28%);
+  opacity: 0;
+}
+
+#slide-image.slide-enter-right {
+  transition: none;
+  transform: translateX(28%);
+  opacity: 0;
+}
+
+#slide-image.slide-enter-left {
+  transition: none;
+  transform: translateX(-28%);
+  opacity: 0;
 }
 
 .slide-nav {
@@ -922,13 +945,51 @@ body {
   font-size: 0.95rem;
 }
 
-/* VIEW 6: Crie o seu */
+/* VIEW 6: Crie o seu / Raiz */
 .create-view {
   min-height: calc(100vh - var(--nav-h));
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 4rem 2rem;
+  padding: 4rem 2rem 5rem;
+}
+
+.root-hero {
+  max-width: 760px;
+  width: 100%;
+  padding-bottom: 3.5rem;
+  margin-bottom: 3.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.root-hero-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(3.4rem, 8vw, 6.2rem);
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.35rem;
+}
+
+.root-hero-desc {
+  font-size: calc(1.08rem * var(--font-scale));
+  line-height: var(--body-leading);
+  color: var(--text-body);
+  max-width: 600px;
+  margin-bottom: 2rem;
+}
+
+.root-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  align-items: center;
+}
+
+.root-hero-link {
+  text-decoration: none;
+  display: inline-block;
 }
 
 .create-inner {
