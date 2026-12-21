@@ -445,24 +445,29 @@ async function carregarMemorias() {
 
 // --- NAVEGAÇÃO ENTRE PÁGINAS ---
 function mudarView(nomeView) {
+  let alvo = nomeView;
+  if (alvo === "reader" && !arquivoCarregado) {
+    alvo = "create";
+  }
+
   Object.entries(views).forEach(([chave, el]) => {
-    if (el) el.classList.toggle("hidden", chave !== nomeView);
+    if (el) el.classList.toggle("hidden", chave !== alvo);
   });
 
   document.querySelectorAll(".nav-btn[data-view], .mobile-nav-link[data-view]").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.view === nomeView);
+    btn.classList.toggle("active", btn.dataset.view === alvo);
   });
 
   fecharMenuMobile();
   elA11yPanel?.classList.add("hidden");
 
-  if (nomeView === "cloud") {
+  if (alvo === "cloud") {
     iniciarAnimacaoNuvem();
   } else {
     pararAnimacaoNuvem();
   }
 
-  if (nomeView === "map") {
+  if (alvo === "map") {
     iniciarMapa();
     setTimeout(() => {
       if (mapaInstancia) {
@@ -470,7 +475,7 @@ function mudarView(nomeView) {
         atualizarPinsMapa();
       }
     }, 100);
-  } else if (nomeView !== "cloud") {
+  } else if (alvo !== "cloud") {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
