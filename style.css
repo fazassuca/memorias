@@ -958,13 +958,8 @@ body {
 .root-hero {
   width: 100vw;
   margin-left: calc(50% - 50vw);
-  margin-bottom: 4rem;
-  border-bottom: 1px solid var(--border);
-  background: #EFECE6;
-}
-
-[data-theme="dark"] .root-hero {
-  background: #1A1917;
+  margin-bottom: 3.5rem;
+  background: transparent;
 }
 
 .root-hero-stage {
@@ -976,6 +971,12 @@ body {
   justify-content: center;
   overflow: hidden;
   padding: 3.5rem 2rem;
+  background: #EFECE6;
+  border-bottom: 1px solid var(--border);
+}
+
+[data-theme="dark"] .root-hero-stage {
+  background: #1A1917;
 }
 
 .root-hero-orbit {
@@ -984,7 +985,7 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center bottom;
+  object-position: center top;
   opacity: 0.92;
   pointer-events: none;
 }
@@ -1017,20 +1018,13 @@ body {
 }
 
 .root-hero-desc {
-  font-size: calc(1.02rem * var(--font-scale));
-  line-height: 1.65;
-  color: #1A1A1A;
-  background: rgba(250, 249, 246, 0.76);
-  backdrop-filter: blur(6px);
-  padding: 0.65rem 1.15rem;
-  border-radius: 12px;
-  max-width: 580px;
-  margin-bottom: 1.85rem;
-}
-
-[data-theme="dark"] .root-hero-desc {
-  color: #F2EFE9;
-  background: rgba(20, 20, 19, 0.72);
+  font-size: calc(1.08rem * var(--font-scale));
+  line-height: var(--body-leading);
+  color: var(--text-body);
+  max-width: 640px;
+  margin: 2.75rem auto 0;
+  padding: 0 2rem;
+  text-align: center;
 }
 
 .root-hero-actions {
