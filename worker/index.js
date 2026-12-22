@@ -743,7 +743,7 @@ export default {
         {
           title: "Arquivo Pessoal",
           url: `${(env.SITE_DOMAIN || url.origin).replace(/\/+$/, "")}/`,
-          image: `${(env.SITE_DOMAIN || url.origin).replace(/\/+$/, "")}/private-bg.svg`
+          image: `${(env.SITE_DOMAIN || url.origin).replace(/\/+$/, "")}/ORBIT.gif`
         }
       );
     }
