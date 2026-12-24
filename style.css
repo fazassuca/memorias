@@ -1865,6 +1865,99 @@ body {
   border-color: var(--text);
 }
 
+/* Material Design 3 — tokens de elevação, cantos e estado */
+:root {
+  --md-radius-sm: 10px;
+  --md-radius-md: 16px;
+  --md-radius-lg: 24px;
+  --md-radius-pill: 999px;
+  --md-elev-1: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --md-elev-2: 0 6px 18px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+  --md-elev-3: 0 14px 36px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.06);
+  --md-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.btn-next,
+.private-cta,
+.editor-fab,
+.privacy-notice-btn {
+  border-radius: var(--md-radius-pill);
+  transition: background-color 0.22s var(--md-ease), color 0.22s var(--md-ease), box-shadow 0.22s var(--md-ease), transform 0.18s var(--md-ease);
+}
+
+.btn-next:hover,
+.private-cta:hover,
+.editor-fab:hover {
+  box-shadow: var(--md-elev-2);
+  transform: translateY(-1px);
+}
+
+.gallery-frame,
+.showcase-frame,
+.support-card,
+.pix-box,
+.pix-qr-wrap,
+.modal-card,
+.a11y-panel,
+.map-legend,
+.privacy-notice,
+.cloud-card {
+  border-radius: var(--md-radius-md);
+}
+
+.modal-card,
+.a11y-panel,
+.privacy-notice {
+  box-shadow: var(--md-elev-3);
+}
+
+.gallery-frame,
+.showcase-frame,
+.support-card {
+  box-shadow: var(--md-elev-1);
+}
+
+.reference-memory-btn,
+.value-pill,
+.a11y-opt,
+.a11y-switch,
+.mobile-icon-btn {
+  border-radius: var(--md-radius-pill);
+  transition: background-color 0.2s var(--md-ease), color 0.2s var(--md-ease), border-color 0.2s var(--md-ease);
+}
+
+.create-field input[type="email"],
+.create-field input[type="text"],
+.slug-input-wrap,
+.pix-code-field,
+.create-feedback {
+  border-radius: var(--md-radius-sm);
+}
+
+.slug-input-wrap {
+  overflow: hidden;
+}
+
+.create-field input:focus,
+.slug-input-wrap:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+
+.editor-fab {
+  box-shadow: var(--md-elev-2);
+}
+
+.slide-nav {
+  box-shadow: var(--md-elev-1);
+  transition: background-color 0.2s var(--md-ease), border-color 0.2s var(--md-ease), transform 0.18s var(--md-ease);
+}
+
+.slide-nav:hover {
+  transform: translateY(-50%) scale(1.06);
+  box-shadow: var(--md-elev-2);
+}
+
 /* Responsivo */
 @media (max-width: 900px) {
   .top-nav {

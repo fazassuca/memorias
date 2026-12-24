@@ -19,6 +19,10 @@ bucket_name = "arquivopessoal-media"
 [vars]
 FROM_EMAIL = "Arquivo Pessoal <acesso@arquivopessoal.de>"
 SITE_DOMAIN = "https://arquivopessoal.de"
+ADMIN_EMAIL = "joao.faissal@gmail.com"
+
+[triggers]
+crons = ["0 12 * * 1"]
 
 # Defina os segredos via CLI (não salve chaves neste arquivo):
 # npx wrangler secret put RESEND_API_KEY

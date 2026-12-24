@@ -478,6 +478,59 @@ function mudarView(nomeView) {
   } else if (alvo !== "cloud") {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
+  animarEntradaView(alvo);
+}
+
+// --- ANIMAÇÕES GSAP (com respeito a Reduzir Movimentos) ---
+function animarEntradaView(viewName) {
+  if (a11yState.motion || typeof window.gsap === "undefined") return;
+  const viewEl = views[viewName];
+  if (!viewEl) return;
+
+  if (viewName === "reader") {
+    window.gsap.fromTo(
+      [elYear, elCity, elTitle, elTags, elText],
+      { opacity: 0, y: 14 },
+      { opacity: 1, y: 0, duration: 0.45, stagger: 0.045, ease: "power2.out", clearProps: "transform" }
+    );
+  } else if (viewName === "timeline") {
+    const cards = viewEl.querySelectorAll(".gallery-card");
+    if (cards.length) {
+      window.gsap.fromTo(
+        cards,
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.42, stagger: 0.035, ease: "power2.out", clearProps: "transform" }
+      );
+    }
+  } else if (viewName === "references") {
+    const cards = viewEl.querySelectorAll(".reference-card");
+    if (cards.length) {
+      window.gsap.fromTo(
+        cards,
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.35, stagger: 0.025, ease: "power2.out", clearProps: "transform" }
+      );
+    }
+  } else if (viewName === "about") {
+    const items = viewEl.querySelectorAll(".about-hero, .showcase-card");
+    if (items.length) {
+      window.gsap.fromTo(
+        items,
+        { opacity: 0, y: 18 },
+        { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power2.out", clearProps: "transform" }
+      );
+    }
+  } else if (viewName === "create") {
+    const items = viewEl.querySelectorAll(".root-hero-title, .root-hero-actions, .create-inner");
+    if (items.length) {
+      window.gsap.fromTo(
+        items,
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.5, stagger: 0.07, ease: "power2.out", clearProps: "transform" }
+      );
+    }
+  }
 }
 
 navButtons.forEach((btn) => {

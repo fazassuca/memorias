@@ -191,6 +191,106 @@ async function ensurePendingSignupsTable(db) {
   );
 }
 
+async function sendGenericEmail(env, toEmail, subject, text, html) {
+  if (!env.RESEND_API_KEY) return;
+  const from = env.FROM_EMAIL || "Arquivo Pessoal <acesso@arquivopessoal.de>";
+  await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ from, to: [toEmail], subject, text, html })
+  }).catch(() => {});
+}
+
+async function notifyAdminNewUser(env, slug, userEmail) {
+  const adminEmail = env.ADMIN_EMAIL || "joao.faissal@gmail.com";
+  const domain = (env.SITE_DOMAIN || "https://arquivopessoal.de").replace(/\/+$/, "");
+  const subject = `Novo cadastro no Arquivo Pessoal: /${slug}`;
+  const text = `Um novo arquivo pessoal foi criado!\n\nEndereço: ${domain}/${slug}\nE-mail: ${userEmail}`;
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 480px; margin: 0 auto; padding: 28px 24px; color: #1A1A1A; background: #FAF9F6;">
+      <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #6E6A63; margin: 0 0 6px;">Arquivo Pessoal · Novo usuário</p>
+      <h2 style="font-family: Georgia, serif; font-weight: 400; font-size: 24px; margin: 0 0 14px;">Novo cadastro: /${escapeHtml(slug)}</h2>
+      <p style="font-size: 14px; line-height: 1.6; margin: 0 0 8px;"><strong>Endereço:</strong> <a href="${escapeHtml(domain)}/${escapeHtml(slug)}">${escapeHtml(domain)}/${escapeHtml(slug)}</a></p>
+      <p style="font-size: 14px; line-height: 1.6; margin: 0;"><strong>E-mail cadastrado:</strong> ${escapeHtml(userEmail)}</p>
+    </div>
+  `;
+  await sendGenericEmail(env, adminEmail, subject, text, html);
+}
+
+async function sendWeeklyReport(env) {
+  const adminEmail = env.ADMIN_EMAIL || "joao.faissal@gmail.com";
+  const totalArchivesRow = await env.DB.prepare("SELECT COUNT(*) as c FROM archives").first();
+  const totalArchives = Number(totalArchivesRow?.c || 0);
+
+  // Só envia o relatório semanal a partir de mais de 10 cadastros
+  if (totalArchives <= 10) return;
+
+  const weekAgoIso = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  const weekAgoMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+  const [
+    newUsersRow,
+    totalMemoriesRow,
+    totalMediaRow,
+    newMediaRow,
+    totalBytesRow,
+    weeklyOtpsRow
+  ] = await Promise.all([
+    env.DB.prepare("SELECT COUNT(*) as c FROM archives WHERE created_at >= ?").bind(weekAgoIso).first(),
+    env.DB.prepare("SELECT COUNT(*) as c FROM memories").first(),
+    env.DB.prepare("SELECT COUNT(*) as c FROM media_files").first(),
+    env.DB.prepare("SELECT COUNT(*) as c FROM media_files WHERE created_at >= ?").bind(weekAgoIso).first(),
+    env.DB.prepare("SELECT COALESCE(SUM(size_bytes), 0) as s FROM media_files").first(),
+    env.DB.prepare("SELECT COUNT(*) as c FROM otp_codes WHERE created_at >= ?").bind(weekAgoMs).first()
+  ]);
+
+  const newUsers = Number(newUsersRow?.c || 0);
+  const totalMemories = Number(totalMemoriesRow?.c || 0);
+  const totalMedia = Number(totalMediaRow?.c || 0);
+  const newMedia = Number(newMediaRow?.c || 0);
+  const totalMB = (Number(totalBytesRow?.s || 0) / (1024 * 1024)).toFixed(2);
+  const weeklyOtps = Number(weeklyOtpsRow?.c || 0);
+
+  const r2FreeLimitMB = 10 * 1024;
+  const r2Pct = ((Number(totalBytesRow?.s || 0) / (r2FreeLimitMB * 1024 * 1024)) * 100).toFixed(2);
+  const resendWeeklyEstimate = weeklyOtps + newUsers * 2;
+  const resendMonthlyFree = 3000;
+
+  const subject = `Relatório semanal · Arquivo Pessoal (${totalArchives} contas)`;
+  const text = [
+    `Resumo semanal — Arquivo Pessoal`,
+    ``,
+    `Contas cadastradas (total): ${totalArchives}`,
+    `Novos cadastros (7 dias): ${newUsers}`,
+    `Memórias publicadas (total): ${totalMemories}`,
+    `Fotos enviadas (total): ${totalMedia} (últimos 7 dias: ${newMedia})`,
+    ``,
+    `Uso estimado de infraestrutura:`,
+    `- Cloudflare R2 (armazenamento): ${totalMB} MB de 10 GB grátis (${r2Pct}%)`,
+    `- Resend (e-mails OTP/avisos na semana): ~${resendWeeklyEstimate} (plano grátis: ${resendMonthlyFree}/mês)`
+  ].join("\n");
+
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 540px; margin: 0 auto; padding: 28px 24px; color: #1A1A1A; background: #FAF9F6;">
+      <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #6E6A63; margin: 0 0 6px;">Relatório semanal</p>
+      <h2 style="font-family: Georgia, serif; font-weight: 400; font-size: 26px; margin: 0 0 18px;">Arquivo Pessoal</h2>
+      <table style="width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid #E2DED5; margin-bottom: 18px;">
+        <tr><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5;">Total de cadastros</td><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5; text-align: right; font-weight: 600;">${totalArchives}</td></tr>
+        <tr><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5;">Novos cadastros (7 dias)</td><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5; text-align: right; font-weight: 600;">${newUsers}</td></tr>
+        <tr><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5;">Memórias criadas (total)</td><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5; text-align: right; font-weight: 600;">${totalMemories}</td></tr>
+        <tr><td style="padding: 10px 14px;">Fotos enviadas (total / 7 dias)</td><td style="padding: 10px 14px; text-align: right; font-weight: 600;">${totalMedia} / +${newMedia}</td></tr>
+      </table>
+      <p style="font-size: 13px; color: #6E6A63; margin: 0 0 6px;"><strong>Cloudflare R2 (armazenamento):</strong> ${totalMB} MB de 10 GB grátis (${r2Pct}%)</p>
+      <p style="font-size: 13px; color: #6E6A63; margin: 0;"><strong>Resend (e-mails na semana):</strong> ~${resendWeeklyEstimate} (limite grátis: ${resendMonthlyFree}/mês)</p>
+    </div>
+  `;
+
+  await sendGenericEmail(env, adminEmail, subject, text, html);
+}
+
 async function sendOtpEmail(env, toEmail, slug, code) {
   if (!env.RESEND_API_KEY) {
     throw new Error("RESEND_API_KEY não configurada no servidor.");
@@ -521,6 +621,7 @@ export default {
 
           await env.DB.prepare("DELETE FROM pending_signups WHERE slug = ? AND email = ?").bind(slug, email).run();
           archive = { id: insert.meta.last_row_id, slug, owner_email: email };
+          await notifyAdminNewUser(env, slug, email);
         }
 
         const token = await signSessionToken(
@@ -806,5 +907,9 @@ export default {
     }
 
     return env.ASSETS.fetch(request);
+  },
+
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(sendWeeklyReport(env));
   }
 };
