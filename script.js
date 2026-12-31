@@ -1463,10 +1463,13 @@ if (elCreateForm) {
     if (btn) btn.disabled = true;
 
     try {
+      const turnstileField = elCreateForm.querySelector('[name="cf-turnstile-response"]');
+      const turnstileToken = turnstileField ? turnstileField.value : "";
+
       const res = await fetch(CREATE_SERVICE_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug, email, acceptedTerms: true })
+        body: JSON.stringify({ slug, email, acceptedTerms: true, turnstileToken })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || "Não foi possível criar o arquivo.");
@@ -1483,6 +1486,9 @@ if (elCreateForm) {
       pendingSlug = "";
       pendingEmail = "";
       elCreateForm.reset();
+      if (window.turnstile) {
+        try { window.turnstile.reset(); } catch {}
+      }
       if (elCreateOtpForm) elCreateOtpForm.classList.add("hidden");
       if (elCreateOtpFeedback) elCreateOtpFeedback.classList.add("hidden");
       elCreateFeedback.textContent = `Erro ao iniciar criação: ${err.message}. Os dados informados foram descartados e nenhuma conta foi criada.`;

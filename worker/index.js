@@ -191,6 +191,32 @@ async function ensurePendingSignupsTable(db) {
   );
 }
 
+async function verifyTurnstileToken(token, env, request) {
+  if (!env.TURNSTILE_SECRET_KEY) {
+    // Enquanto o segredo não estiver configurado no painel, evita travar o site em produção
+    return { ok: true, skipped: true };
+  }
+  if (!token) {
+    return { ok: false, message: "Confirme a verificação de segurança (Turnstile) antes de continuar." };
+  }
+
+  const formData = new FormData();
+  formData.append("secret", env.TURNSTILE_SECRET_KEY);
+  formData.append("response", token);
+  const ip = request.headers.get("CF-Connecting-IP");
+  if (ip) formData.append("remoteip", ip);
+
+  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    body: formData
+  });
+  const outcome = await res.json().catch(() => ({}));
+  if (!outcome.success) {
+    return { ok: false, message: "Falha na verificação de segurança. Recarregue a página e tente novamente." };
+  }
+  return { ok: true };
+}
+
 async function sendGenericEmail(env, toEmail, subject, text, html) {
   if (!env.RESEND_API_KEY) return;
   const from = env.FROM_EMAIL || "Arquivo Pessoal <acesso@arquivopessoal.de>";
@@ -482,6 +508,10 @@ export default {
     if (pathname === "/api/auth/create" && request.method === "POST") {
       try {
         const body = await request.json();
+        const turnstileCheck = await verifyTurnstileToken(body.turnstileToken, env, request);
+        if (!turnstileCheck.ok) {
+          return jsonResponse({ message: turnstileCheck.message }, 403);
+        }
         const slug = normalizeSlug(body.slug);
         const email = String(body.email || "").trim().toLowerCase();
         const acceptedTerms = body.acceptedTerms === true;
