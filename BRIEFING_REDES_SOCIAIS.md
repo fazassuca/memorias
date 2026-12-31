@@ -12,14 +12,31 @@ Não é uma rede social. Não tem feed infinito, curtidas, comentários, algorit
 
 ---
 
-## 2. Propósito e Essência (Por que o projeto existe)
+## 2. Propósito, Origem e Essência (Por que o projeto existe)
 
-A ideia nasceu da lembrança de quando chegava visita em casa e a família abria os álbuns de fotografias impressas. O mais especial daquele momento **não era apenas o fato de as fotos existirem, mas as histórias que eram contadas a partir delas**.
+O **Arquivo Pessoal** nasceu de um desejo pessoal do criador, **João Faissal**: ver suas próprias memórias organizadas e se conectar com as histórias que viveu — e que contam muito de quem ele se tornou.
 
-O projeto convida cada pessoa a vivenciar **dois processos íntimos**:
+> *"Oi, eu me chamo João Faissal e sou criador desse projeto. Criei o Arquivo Pessoal como uma forma de me conectar com a minha memória e todas as histórias que vivi e que acabam contando muito de quem me tornei.*
+>
+> *Primeiro, eu pensei em criar esse projeto pra meus filhos (e quem sabe meus futuros netos?) pudessem saber como foi minha vida. Eu sou muito curioso e toda vez que meus pais me contam algo da vida deles, eu imagino cada detalhe. Esse exercício de imaginação faz com que eu me conecte com aquelas histórias e com meus pais.*
+>
+> *Depois comecei a vivenciar várias experiências no processo de cadastro das memórias. Algumas coisas partiram de fotos, outras fizeram eu ir atrás de uma foto. Os relatos são o que eu lembro, mas confesso que alguns eu fui atrás de antigos e-mails e acabei lembrando de mais coisas.*
+>
+> *Muita coisa foi se organizando e eu fui compreendendo muitas origens de pensamentos, sentimentos e acontecimentos. Eu nunca tive uma memória muito cronológica, era tudo muito misturado. Consegui organizar um pouco disso, pelo menos por anos.*
+>
+> *Novas ideias foram surgindo e eu fui adicionando e agora eu tenho uma biografia de momentos registrados com imagens e textos.*
+>
+> *Sinto que não necessariamente precisamos usar fotos, às vezes a gente nem tem fotos de tudo. O importante é a memória."*
 
-1. **Montar as memórias:** às vezes uma memória nasce de uma única foto; outras vezes, de um conjunto de fotos de uma viagem, fase da vida, pessoa querida, lugar marcante ou fato engraçado. A linha do tempo ganha forma não necessariamente em ordem cronológica, mas **conforme as memórias vão chegando**.
-2. **Observar o próprio tempo:** depois de um tempo, ao revisitar o arquivo, a pessoa começa a enxergar como as memórias se conectam, a ordem dos anos e o ritmo da própria vida — percebendo como a memória brinca com a noção do tempo.
+### Eixo filosófico da marca
+Em um mundo cada vez mais artificial e acelerado (em grande parte por causa da inteligência artificial), o projeto parte de uma provocação bonita e honesta: **usar a própria tecnologia e a IA como uma retribuição para ajudar o mundo a voltar a ser mais humano**.
+
+Temas centrais para explorar na comunicação:
+- **Memória** como matéria viva (não só arquivo frio).
+- **Comunidade e legado afetivo** (contar quem somos para filhos, pais, amigos, futuros netos).
+- **Imaginação** (ouvir ou ler uma história e imaginar cada detalhe).
+- **Ludicidade e infância** (o prazer de brincar com o tempo, descobrir uma lembrança ao acaso).
+- **Conexão real** (com a própria história e com as pessoas que fizeram parte dela).
 
 ---
 
@@ -34,6 +51,7 @@ O projeto convida cada pessoa a vivenciar **dois processos íntimos**:
 - **Aleatório (Leitor):** sorteia uma memória por vez sem repetir até fechar todo o ciclo. Fotos e texto aparecem lado a lado no computador; no celular, o visitante desliza as fotos com o dedo. É como abrir uma caixa de fotos antigas sem saber o que vem a seguir.
 - **Timeline:** uma exposição horizontal organizada por ano, com uma **régua deslizante de décadas** para avançar rapidamente pelos anos e capítulos da vida.
 - **Nuvem:** todas as memórias flutuando livremente em diferentes tamanhos e profundidades, com movimento em paralaxe conforme o cursor (ou o toque no celular).
+- **Álbum (Livro):** transforma o arquivo em um livro editorial diagramado em grid fluida, em **ordem cronológica**, espalhando pequenos trechos de texto entre as fotos. Dá para folhear as páginas online e **salvar em PDF pronto para impressão**.
 - **Mapa:** mostra todas as cidades e lugares onde as memórias aconteceram. As cores dos marcadores mudam conforme a década da memória, agrupando pontos próximos e abrindo uma lista ao clicar.
 - **Indicações:** reúne em um **mosaico alfabético** todos os livros, bandas, discos, filmes e referências citados nas histórias, permitindo clicar em qualquer obra e ir direto para a memória ligada a ela.
 - **Sobre:** explica a origem do projeto, mostra exemplos de uso e convida a criar o próprio arquivo ou apoiar a iniciativa.
@@ -80,10 +98,10 @@ O projeto convida cada pessoa a vivenciar **dois processos íntimos**:
 ## 6. Tom de Voz e Identidade de Comunicação
 
 - **Estética:** minimalista, editorial, silenciosa, elegante e acolhedora.
-- **Tom de voz:** íntimo, reflexivo, humano, direto e sem jargões técnicos. Nunca falar como "startup de tech" ou "app disruptivo".
-- **Palavras-chave do universo da marca:** *álbum, memória, tempo, história, calma, arquivo, detalhe, descoberta, guardar, revisitar, sem algoritmo*.
+- **Tom de voz:** pessoal, em primeira pessoa (João Faissal), natural, humanizado, reflexivo e levemente filosófico. Nunca falar como "startup de tech" ou "app disruptivo".
+- **Palavras-chave do universo da marca:** *memória, história, imaginação, ludicidade, infância, comunidade, conexão, tempo, calma, detalhe, descoberta, guardar, revisitar, humano*.
 - **O que evitar:** promessas exageradas, linguagem agressiva de vendas, urgência artificial ("crie agora antes que acabe!"), poluição visual e excesso de emojis.
-- **Contraste criativo para campanhas:** *Rolo de câmera caótico vs. Arquivo Pessoal organizado*; *Feed efêmero vs. Memória permanente*; *Mostrar para todos vs. Guardar só para você*.
+- **Contraste criativo para campanhas:** *Rolo de câmera caótico vs. Arquivo Pessoal organizado*; *Feed efêmero vs. Memória permanente*; *Mundo cada vez mais artificial vs. Histórias profundamente humanas*; *Mostrar para todos vs. Guardar só para você*.
 
 ---
 

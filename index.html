@@ -43,6 +43,7 @@
         <button class="nav-btn active" data-view="reader">Aleatório</button>
         <button class="nav-btn" data-view="timeline">Timeline</button>
         <button class="nav-btn" data-view="cloud">Nuvem</button>
+        <button class="nav-btn" data-view="album">Álbum</button>
         <button class="nav-btn" data-view="map">Mapa</button>
         <button class="nav-btn" data-view="references">Indicações</button>
         <button class="nav-btn" data-view="about">Sobre</button>
@@ -102,6 +103,7 @@
         <button class="mobile-nav-link active" data-view="reader">Aleatório</button>
         <button class="mobile-nav-link" data-view="timeline">Timeline</button>
         <button class="mobile-nav-link" data-view="cloud">Nuvem</button>
+        <button class="mobile-nav-link" data-view="album">Álbum</button>
         <button class="mobile-nav-link" data-view="map">Mapa</button>
         <button class="mobile-nav-link" data-view="references">Indicações</button>
         <button class="mobile-nav-link" data-view="about">Sobre</button>
@@ -174,6 +176,22 @@
       <div id="cloud-stage" class="cloud-stage"></div>
     </section>
 
+    <!-- VIEW 2C: Álbum (Livro editorial + PDF para impressão) -->
+    <section id="view-album" class="album-view hidden">
+      <div class="album-toolbar">
+        <div class="album-toolbar-left">
+          <span class="timeline-hint">Álbum em ordem cronológica</span>
+          <span id="album-page-counter" class="album-page-counter">Página 01 / 01</span>
+        </div>
+        <div class="album-toolbar-actions">
+          <button type="button" id="album-prev-btn" class="btn-next album-btn-sm" aria-label="Página anterior">← Anterior</button>
+          <button type="button" id="album-next-btn" class="btn-next album-btn-sm" aria-label="Próxima página">Próxima →</button>
+          <button type="button" id="album-print-btn" class="btn-next album-btn-sm">Salvar PDF</button>
+        </div>
+      </div>
+      <div id="album-book" class="album-book"></div>
+    </section>
+
     <!-- VIEW 3: Mapa das Cidades -->
     <section id="view-map" class="map-view hidden">
       <div id="map-container"></div>
@@ -194,12 +212,16 @@
     <section id="view-about" class="about-view about-landing hidden">
       <div class="about-landing-wrap">
         <header class="about-hero">
-          <p class="about-label">Sobre o Projeto</p>
-          <h1 class="about-title">Álbuns que voltam a contar histórias.</h1>
+          <p class="about-label">Por que eu criei isso</p>
+          <h1 class="about-title">O importante é a memória.</h1>
           <div class="about-text">
-            <p>Sempre que penso em memória, lembro de quando tinha visita em casa e a gente abria os álbuns de fotografias impressas, da época da nossa infância e que se estendiam até uma certa idade. O mais incrível daquele momento não era o fato das fotos existirem, mas das histórias que eram contadas a partir das fotos. E é por isso que esse projeto existe.</p>
-            <p>Convidamos a você vivenciar dois processos na criação de um arquivo pessoal. O primeiro é sobre a montagem das memórias. Algumas memórias vão partir de uma foto, outras vão vir a partir de um conjunto de fotos, que remetem a diversas memórias. Seja de uma época que você viveu ou uma aventura específica, alguém ou lugar que te marcou, um fato engraçado, um momento marcante. Sua timeline vai ganhando forma não em ordem cronológica, mas nas chegadas dessas memórias. O segundo processo é o de observar. Depois de um tempo, você vai enxergando como as memórias estão conectadas, a ordem dos anos, o ritmo da vida. É incrível ver como a própria memória brinca com a noção do tempo. Esses são dois processos muito íntimos e que podem ou não acontecer por aí. Depois me diz como fez você se sentir.</p>
-            <p>O projeto Arquivo Pessoal é gratuito, mas possui custos de hospedagem das imagens e do site. Por isso, se você curtiu a proposta e está montando o seu arquivo, me ajuda com os custos fazendo uma doação aqui no final da página. Caso queira trazer comentários ou reclamações, fala com a gente no Instagram: <a href="https://instagram.com/arquivopessoal.de" target="_blank" rel="noopener noreferrer" class="about-ig-link">@arquivopessoal.de</a>.</p>
+            <p>Oi, eu me chamo João Faissal e sou criador desse projeto. Criei o Arquivo Pessoal como uma forma de me conectar com a minha memória e todas as histórias que vivi e que acabam contando muito de quem me tornei.</p>
+            <p>Primeiro, eu pensei em criar esse projeto pra meus filhos (e quem sabe meus futuros netos?) pudessem saber como foi minha vida. Eu sou muito curioso e toda vez que meus pais me contam algo da vida deles, eu imagino cada detalhe. Esse exercício de imaginação faz com que eu me conecte com aquelas histórias e com meus pais.</p>
+            <p>Depois comecei a vivenciar várias experiências no processo de cadastro das memórias. Algumas coisas partiram de fotos, outras fizeram eu ir atrás de uma foto. Os relatos são o que eu lembro, mas confesso que alguns eu fui atrás de antigos e-mails e acabei lembrando de mais coisas.</p>
+            <p>Muita coisa foi se organizando e eu fui compreendendo muitas origens de pensamentos, sentimentos e acontecimentos. Eu nunca tive uma memória muito cronológica, era tudo muito misturado. Consegui organizar um pouco disso, pelo menos por anos.</p>
+            <p>Novas ideias foram surgindo e eu fui adicionando e agora eu tenho uma biografia de momentos registrados com imagens e textos.</p>
+            <p>Sinto que não necessariamente precisamos usar fotos, às vezes a gente nem tem fotos de tudo. O importante é a memória.</p>
+            <p>Num mundo cada vez mais artificial e acelerado, quis abrir este espaço para quem também sente falta de olhar para trás com calma — usando a própria tecnologia para ajudar a gente a ser mais humano. O Arquivo Pessoal é gratuito, mas tem custos de hospedagem; se você curtir a ideia e puder contribuir, tem um espaço de apoio aqui no final. Para conversar, manda uma mensagem no Instagram: <a href="https://instagram.com/arquivopessoal.de" target="_blank" rel="noopener noreferrer" class="about-ig-link">@arquivopessoal.de</a>.</p>
           </div>
           <div class="about-hero-actions">
             <button type="button" class="btn-next" data-view="create">Crie o seu arquivo pessoal →</button>
@@ -310,7 +332,7 @@
             </div>
           </div>
         </div>
-        <p class="root-hero-desc">Um diário visual minimalista para guardar memórias, fotografias, lugares no mapa e indicações culturais — montado aos poucos, sem pressa e sem algoritmos.</p>
+        <p class="root-hero-desc">Eu criei este espaço para organizar as minhas memórias e contar minhas histórias com calma — e abri para quem também quiser guardar as suas. Sem algoritmo, sem pressa: só o que ficou na lembrança.</p>
       </header>
 
       <div id="create-form-box" class="create-inner">

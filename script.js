@@ -48,6 +48,7 @@ const views = {
   reader: document.getElementById("view-reader"),
   timeline: document.getElementById("view-timeline"),
   cloud: document.getElementById("view-cloud"),
+  album: document.getElementById("view-album"),
   map: document.getElementById("view-map"),
   references: document.getElementById("view-references"),
   about: document.getElementById("view-about"),
@@ -74,6 +75,11 @@ const elNextRandom = document.getElementById("next-random");
 
 const elSlideshowContainer = document.getElementById("slideshow-container");
 const elCloudStage = document.getElementById("cloud-stage");
+const elAlbumBook = document.getElementById("album-book");
+const elAlbumCounter = document.getElementById("album-page-counter");
+const elAlbumPrevBtn = document.getElementById("album-prev-btn");
+const elAlbumNextBtn = document.getElementById("album-next-btn");
+const elAlbumPrintBtn = document.getElementById("album-print-btn");
 const elTimelineDecades = document.getElementById("timeline-decades");
 const elTimelineActiveYear = document.getElementById("timeline-active-year");
 const elTimelineSlider = document.getElementById("timeline-slider");
@@ -340,7 +346,7 @@ function pararParalaxePrivado() {
 }
 
 function configurarMenuSemArquivo() {
-  ["reader", "timeline", "cloud", "map", "references"].forEach((viewName) => {
+  ["reader", "timeline", "cloud", "album", "map", "references"].forEach((viewName) => {
     document
       .querySelectorAll(`.nav-btn[data-view="${viewName}"], .mobile-nav-link[data-view="${viewName}"]`)
       .forEach((btn) => {
@@ -436,6 +442,7 @@ async function carregarMemorias() {
     proximaAleatoria();
     construirTimeline();
     construirNuvem();
+    construirAlbum();
     construirIndicacoes();
   } catch (err) {
     elTitle.textContent = "Erro ao carregar memórias";
@@ -955,6 +962,167 @@ if (elCloudStage) {
     { passive: true }
   );
 }
+
+// --- ÁLBUM (LIVRO EDITORIAL CRONOLÓGICO + PDF) ---
+let albumPaginaAtual = 0;
+let albumTotalPaginas = 0;
+
+function embaralharDeterministico(lista, seedBase) {
+  const arr = [...lista];
+  let seed = seedBase;
+  for (let i = arr.length - 1; i > 0; i--) {
+    seed = (seed * 9301 + 49297) % 233280;
+    const j = Math.floor((seed / 233280) * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function extrairTrechosTexto(texto) {
+  return String(texto || "")
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((linha) => {
+      const isQuote = linha.startsWith(">");
+      const limpa = escapeHtml(isQuote ? linha.replace(/^>\s*/, "") : linha)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*(.+?)\*/g, "<em>$1</em>");
+      return { html: limpa, isQuote };
+    });
+}
+
+function atualizarPaginaAlbum() {
+  if (!elAlbumBook) return;
+  const paginas = elAlbumBook.querySelectorAll(".album-page");
+  albumTotalPaginas = paginas.length;
+  if (!albumTotalPaginas) {
+    if (elAlbumCounter) elAlbumCounter.textContent = "Página 00 / 00";
+    return;
+  }
+  albumPaginaAtual = Math.max(0, Math.min(albumPaginaAtual, albumTotalPaginas - 1));
+  paginas.forEach((p, idx) => {
+    p.classList.toggle("is-active", idx === albumPaginaAtual);
+  });
+  if (elAlbumCounter) {
+    elAlbumCounter.textContent = `Página ${String(albumPaginaAtual + 1).padStart(2, "0")} / ${String(albumTotalPaginas).padStart(2, "0")}`;
+  }
+  if (elAlbumPrevBtn) elAlbumPrevBtn.disabled = albumPaginaAtual === 0;
+  if (elAlbumNextBtn) elAlbumNextBtn.disabled = albumPaginaAtual >= albumTotalPaginas - 1;
+
+  if (!a11yState.motion && typeof window.gsap !== "undefined") {
+    const ativa = paginas[albumPaginaAtual];
+    if (ativa) {
+      window.gsap.fromTo(
+        ativa.querySelectorAll(".album-photo, .album-snippet"),
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.42, stagger: 0.04, ease: "power2.out", clearProps: "transform" }
+      );
+    }
+  }
+}
+
+function construirAlbum() {
+  if (!elAlbumBook) return;
+  elAlbumBook.innerHTML = "";
+  albumPaginaAtual = 0;
+
+  if (!memorias.length) {
+    elAlbumBook.innerHTML = '<p class="album-empty">Nenhuma memória disponível para montar o álbum ainda.</p>';
+    atualizarPaginaAlbum();
+    return;
+  }
+
+  const ordenadas = [...memorias].sort((a, b) => Number(a.ano || 0) - Number(b.ano || 0));
+  const spansFoto = [5, 7, 4, 6, 8, 5];
+  const spansTexto = [4, 5, 6, 3, 4];
+
+  ordenadas.forEach((mem, memIdx) => {
+    const fotos = Array.isArray(mem.imagens) ? mem.imagens.slice(0, 6) : [];
+    const trechos = extrairTrechosTexto(mem.texto).slice(0, 5);
+
+    const blocos = [];
+    fotos.forEach((src, fIdx) => {
+      blocos.push({ tipo: "foto", src, index: fIdx + 1 });
+    });
+    trechos.forEach((t, tIdx) => {
+      blocos.push({ tipo: "texto", html: t.html, isQuote: t.isQuote, index: tIdx });
+    });
+
+    // Intercala/distribui texto de forma orgânica entre as fotos
+    const misturados = embaralharDeterministico(blocos, (memIdx + 1) * 137 + fotos.length * 19);
+
+    const page = document.createElement("article");
+    page.className = "album-page";
+
+    const header = document.createElement("header");
+    header.className = "album-page-header";
+    header.innerHTML = `
+      <div class="album-page-year">${escapeHtml(String(mem.ano || ""))}</div>
+      <div class="album-page-title-wrap">
+        <h2 class="album-page-title">${escapeHtml(mem.titulo)}</h2>
+        <div class="album-page-meta">${escapeHtml(mem.lugar || "")}</div>
+      </div>
+    `;
+
+    const canvas = document.createElement("div");
+    canvas.className = "album-canvas";
+
+    misturados.forEach((bloco, bIdx) => {
+      if (bloco.tipo === "foto") {
+        const fig = document.createElement("figure");
+        fig.className = "album-photo";
+        const span = misturados.length <= 2 ? 6 : spansFoto[(bIdx + memIdx) % spansFoto.length];
+        fig.style.gridColumn = `span ${span}`;
+        fig.innerHTML = `
+          <img src="${bloco.src}" alt="${escapeHtml(mem.titulo)}" loading="lazy" />
+          <figcaption>[${String(bloco.index).padStart(2, "0")}]</figcaption>
+        `;
+        canvas.appendChild(fig);
+      } else {
+        const div = document.createElement("div");
+        const isSmall = !bloco.isQuote && bloco.html.length < 110 && bIdx % 2 === 1;
+        div.className = `album-snippet${bloco.isQuote ? " is-quote" : isSmall ? " is-small" : ""}`;
+        const span = bloco.isQuote ? 6 : spansTexto[(bIdx + memIdx) % spansTexto.length];
+        div.style.gridColumn = `span ${span}`;
+        div.innerHTML = bloco.html;
+        canvas.appendChild(div);
+      }
+    });
+
+    const footer = document.createElement("footer");
+    footer.className = "album-page-footer";
+    footer.innerHTML = `
+      <span>Arquivo Pessoal</span>
+      <span>${String(memIdx + 1).padStart(2, "0")} / ${String(ordenadas.length).padStart(2, "0")}</span>
+    `;
+
+    page.appendChild(header);
+    page.appendChild(canvas);
+    page.appendChild(footer);
+    elAlbumBook.appendChild(page);
+  });
+
+  atualizarPaginaAlbum();
+}
+
+elAlbumPrevBtn?.addEventListener("click", () => {
+  if (albumPaginaAtual > 0) {
+    albumPaginaAtual--;
+    atualizarPaginaAlbum();
+  }
+});
+
+elAlbumNextBtn?.addEventListener("click", () => {
+  if (albumPaginaAtual < albumTotalPaginas - 1) {
+    albumPaginaAtual++;
+    atualizarPaginaAlbum();
+  }
+});
+
+elAlbumPrintBtn?.addEventListener("click", () => {
+  window.print();
+});
 
 // --- INDICAÇÕES (REFERÊNCIAS) ---
 function construirIndicacoes() {

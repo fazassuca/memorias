@@ -1835,6 +1835,246 @@ body {
   font-size: 0.98rem;
 }
 
+/* VIEW 2C: Álbum (Livro editorial + Impressão PDF) */
+.album-view {
+  min-height: calc(100vh - var(--nav-h));
+  padding: 1.5rem 2rem 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.album-toolbar {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.album-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.album-page-counter {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.album-toolbar-actions {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.album-btn-sm {
+  padding: 0.48rem 0.95rem;
+  font-size: 0.74rem;
+}
+
+.album-book {
+  width: 100%;
+  max-width: 1120px;
+  display: flex;
+  justify-content: center;
+}
+
+.album-page {
+  width: 100%;
+  min-height: 74vh;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--md-radius-md);
+  box-shadow: var(--md-elev-2);
+  padding: clamp(1.75rem, 4vw, 3.25rem);
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  position: relative;
+}
+
+.album-page.is-active {
+  display: flex;
+}
+
+.album-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.85rem;
+}
+
+.album-page-year {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  line-height: 1;
+  color: var(--text);
+}
+
+.album-page-title-wrap {
+  text-align: right;
+}
+
+.album-page-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.album-page-meta {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+.album-canvas {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.15rem 1.25rem;
+  align-items: center;
+  flex: 1;
+  padding: 0.75rem 0;
+}
+
+.album-photo {
+  margin: 0;
+  background: var(--media-bg);
+  border: 1px solid var(--border);
+  padding: 0.45rem;
+  overflow: hidden;
+  transition: transform 0.25s var(--md-ease);
+}
+
+.album-photo:hover {
+  transform: translateY(-3px);
+}
+
+.album-photo img {
+  width: 100%;
+  height: auto;
+  max-height: 46vh;
+  object-fit: cover;
+  display: block;
+}
+
+.album-photo figcaption {
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin-top: 0.35rem;
+  text-transform: uppercase;
+}
+
+.album-snippet {
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  line-height: 1.72;
+  color: var(--text-body);
+  padding: 0.5rem 0.25rem;
+}
+
+.album-snippet.is-quote {
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 2.2vw, 1.95rem);
+  line-height: 1.22;
+  color: var(--text);
+  border-left: 2px solid var(--text);
+  padding-left: 1rem;
+}
+
+.album-snippet.is-small {
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.album-page-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.album-empty {
+  padding: 4rem 2rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Impressão / Salvar em PDF do Álbum */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #1A1A1A !important;
+  }
+
+  .top-nav,
+  .album-toolbar,
+  .editor-fab,
+  .privacy-notice,
+  .filter-overlay,
+  .modal-overlay,
+  .a11y-panel,
+  .mobile-menu-overlay {
+    display: none !important;
+  }
+
+  .album-view {
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  .album-book {
+    max-width: none !important;
+    display: block !important;
+  }
+
+  .album-page {
+    display: flex !important;
+    min-height: 265mm;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #FFFFFF !important;
+    padding: 6mm 4mm !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .album-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}
+
 /* Botão flutuante do Editor */
 .editor-fab {
   position: fixed;
