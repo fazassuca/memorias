@@ -22,13 +22,11 @@ let isSlidingRuler = false;
 const DONATION_CONFIG = {
   pixCode:
     "00020126770014br.gov.bcb.pix0122joao.faissal@gmail.com0229Doacao para o Arquivo Pessoal5204000053039865802BR5918JOAO FAISSAL GOMES6009Sao Paulo62290525REC6B1220B63690C53876034163049DED",
-  // Preencha com o link do PicPay quando criar (ex.: "https://picpay.me/seuusuario")
   picpayBaseUrl: "",
   picpayLinksPorValor: {
-    "10": "",
-    "25": "",
-    "50": "",
-    outro: ""
+    "10": "https://link.picpay.com/p/17984005916b316a4f33588",
+    "25": "https://link.picpay.com/p/17984006716b316a9fe4baa",
+    "50": "https://link.picpay.com/p/17984007156b316acb269ce"
   }
 };
 
@@ -589,6 +587,15 @@ function renderizarMemoria(index) {
   elCycleCounter.textContent = `${String(vistasNoCiclo).padStart(2, "0")} / ${String(memorias.length).padStart(2, "0")} no ciclo`;
   atualizarSlideshow();
   window.scrollTo({ top: 0, behavior: "smooth" });
+
+  if (CLOUDFLARE_MODE && ARCHIVE_SLUG && mem.titulo) {
+    fetch("/api/stats/memory-view", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: ARCHIVE_SLUG, titulo: mem.titulo }),
+      keepalive: true
+    }).catch(() => {});
+  }
 }
 
 function renderizarIndicacoesMemoria(mem) {

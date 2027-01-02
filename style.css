@@ -1322,6 +1322,56 @@ body {
   border-bottom: 1px solid var(--border);
 }
 
+.about-changelog {
+  padding: 4rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.changelog-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
+.changelog-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.05rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--text-body);
+}
+
+.changelog-tag {
+  flex-shrink: 0;
+  min-width: 78px;
+  text-align: center;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--media-bg);
+  margin-top: 0.15rem;
+}
+
+.changelog-tag.is-new {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+.changelog-tag.is-removed {
+  color: var(--muted);
+  background: transparent;
+}
+
 .about-showcase-head {
   max-width: 680px;
   margin-bottom: 2.75rem;

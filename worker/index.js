@@ -191,6 +191,22 @@ async function ensurePendingSignupsTable(db) {
   );
 }
 
+async function ensurePageViewsTable(db) {
+  await db.exec(
+    "CREATE TABLE IF NOT EXISTS page_views (id INTEGER PRIMARY KEY AUTOINCREMENT, scope TEXT NOT NULL, item_key TEXT, created_at INTEGER NOT NULL);"
+  );
+}
+
+async function recordPageView(db, scope, itemKey = "") {
+  try {
+    await ensurePageViewsTable(db);
+    await db
+      .prepare("INSERT INTO page_views (scope, item_key, created_at) VALUES (?, ?, ?)")
+      .bind(scope, itemKey, Date.now())
+      .run();
+  } catch {}
+}
+
 async function verifyTurnstileToken(token, env, request) {
   if (!env.TURNSTILE_SECRET_KEY) {
     // Enquanto o segredo não estiver configurado no painel, evita travar o site em produção
@@ -257,20 +273,31 @@ async function sendWeeklyReport(env) {
   const weekAgoIso = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   const weekAgoMs = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
+  await ensurePageViewsTable(env.DB);
   const [
     newUsersRow,
     totalMemoriesRow,
     totalMediaRow,
     newMediaRow,
     totalBytesRow,
-    weeklyOtpsRow
+    weeklyOtpsRow,
+    rootViewsWeekRow,
+    rootViewsTotalRow,
+    topMemoryRow
   ] = await Promise.all([
     env.DB.prepare("SELECT COUNT(*) as c FROM archives WHERE created_at >= ?").bind(weekAgoIso).first(),
     env.DB.prepare("SELECT COUNT(*) as c FROM memories").first(),
     env.DB.prepare("SELECT COUNT(*) as c FROM media_files").first(),
     env.DB.prepare("SELECT COUNT(*) as c FROM media_files WHERE created_at >= ?").bind(weekAgoIso).first(),
     env.DB.prepare("SELECT COALESCE(SUM(size_bytes), 0) as s FROM media_files").first(),
-    env.DB.prepare("SELECT COUNT(*) as c FROM otp_codes WHERE created_at >= ?").bind(weekAgoMs).first()
+    env.DB.prepare("SELECT COUNT(*) as c FROM otp_codes WHERE created_at >= ?").bind(weekAgoMs).first(),
+    env.DB.prepare("SELECT COUNT(*) as c FROM page_views WHERE scope = 'root' AND created_at >= ?").bind(weekAgoMs).first(),
+    env.DB.prepare("SELECT COUNT(*) as c FROM page_views WHERE scope = 'root'").first(),
+    env.DB.prepare(
+      "SELECT item_key, COUNT(*) as c FROM page_views WHERE scope = 'memory:joaofaissal' AND created_at >= ? GROUP BY item_key ORDER BY c DESC LIMIT 1"
+    )
+      .bind(weekAgoMs)
+      .first()
   ]);
 
   const newUsers = Number(newUsersRow?.c || 0);
@@ -279,6 +306,11 @@ async function sendWeeklyReport(env) {
   const newMedia = Number(newMediaRow?.c || 0);
   const totalMB = (Number(totalBytesRow?.s || 0) / (1024 * 1024)).toFixed(2);
   const weeklyOtps = Number(weeklyOtpsRow?.c || 0);
+  const rootViewsWeek = Number(rootViewsWeekRow?.c || 0);
+  const rootViewsTotal = Number(rootViewsTotalRow?.c || 0);
+  const topMemoryLabel = topMemoryRow?.item_key
+    ? `${topMemoryRow.item_key} (${topMemoryRow.c} visualizações)`
+    : "Sem visualizações registradas nos últimos 7 dias";
 
   const r2FreeLimitMB = 10 * 1024;
   const r2Pct = ((Number(totalBytesRow?.s || 0) / (r2FreeLimitMB * 1024 * 1024)) * 100).toFixed(2);
@@ -289,10 +321,12 @@ async function sendWeeklyReport(env) {
   const text = [
     `Resumo semanal — Arquivo Pessoal`,
     ``,
+    `Acessos na página raiz (/): ${rootViewsWeek} nos últimos 7 dias (total: ${rootViewsTotal})`,
+    `Memória mais vista em /joaofaissal (7 dias): ${topMemoryLabel}`,
     `Contas cadastradas (total): ${totalArchives}`,
     `Novos cadastros (7 dias): ${newUsers}`,
-    `Memórias publicadas (total): ${totalMemories}`,
-    `Fotos enviadas (total): ${totalMedia} (últimos 7 dias: ${newMedia})`,
+    `Memórias criadas (todos os arquivos): ${totalMemories}`,
+    `Fotos adicionadas (todos os arquivos): ${totalMedia} (últimos 7 dias: +${newMedia})`,
     ``,
     `Uso estimado de infraestrutura:`,
     `- Cloudflare R2 (armazenamento): ${totalMB} MB de 10 GB grátis (${r2Pct}%)`,
@@ -304,10 +338,12 @@ async function sendWeeklyReport(env) {
       <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #6E6A63; margin: 0 0 6px;">Relatório semanal</p>
       <h2 style="font-family: Georgia, serif; font-weight: 400; font-size: 26px; margin: 0 0 18px;">Arquivo Pessoal</h2>
       <table style="width: 100%; border-collapse: collapse; background: #FFFFFF; border: 1px solid #E2DED5; margin-bottom: 18px;">
+        <tr><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5;">Acessos na raiz (7 dias / total)</td><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5; text-align: right; font-weight: 600;">${rootViewsWeek} / ${rootViewsTotal}</td></tr>
+        <tr><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5;">Mais vista em /joaofaissal (7 dias)</td><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5; text-align: right; font-weight: 600;">${escapeHtml(topMemoryLabel)}</td></tr>
         <tr><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5;">Total de cadastros</td><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5; text-align: right; font-weight: 600;">${totalArchives}</td></tr>
         <tr><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5;">Novos cadastros (7 dias)</td><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5; text-align: right; font-weight: 600;">${newUsers}</td></tr>
-        <tr><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5;">Memórias criadas (total)</td><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5; text-align: right; font-weight: 600;">${totalMemories}</td></tr>
-        <tr><td style="padding: 10px 14px;">Fotos enviadas (total / 7 dias)</td><td style="padding: 10px 14px; text-align: right; font-weight: 600;">${totalMedia} / +${newMedia}</td></tr>
+        <tr><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5;">Memórias criadas (todos os arquivos)</td><td style="padding: 10px 14px; border-bottom: 1px solid #E2DED5; text-align: right; font-weight: 600;">${totalMemories}</td></tr>
+        <tr><td style="padding: 10px 14px;">Fotos adicionadas (total / 7 dias)</td><td style="padding: 10px 14px; text-align: right; font-weight: 600;">${totalMedia} / +${newMedia}</td></tr>
       </table>
       <p style="font-size: 13px; color: #6E6A63; margin: 0 0 6px;"><strong>Cloudflare R2 (armazenamento):</strong> ${totalMB} MB de 10 GB grátis (${r2Pct}%)</p>
       <p style="font-size: 13px; color: #6E6A63; margin: 0;"><strong>Resend (e-mails na semana):</strong> ~${resendWeeklyEstimate} (limite grátis: ${resendMonthlyFree}/mês)</p>
@@ -864,8 +900,24 @@ export default {
       return jsonResponse({ message: "Rota não encontrada." }, 404);
     }
 
+    // 2a. Contagem anônima de visualização de memória (para o relatório semanal)
+    if (pathname === "/api/stats/memory-view" && request.method === "POST") {
+      try {
+        const body = await request.json().catch(() => ({}));
+        const slug = normalizeSlug(body.slug);
+        const titulo = String(body.titulo || "").trim().slice(0, 120);
+        if (slug && titulo) {
+          await recordPageView(env.DB, `memory:${slug}`, titulo);
+        }
+      } catch {}
+      return jsonResponse({ ok: true });
+    }
+
     // 3. Página inicial (/) -> tela "Crie o seu" / landing
     if (pathname === "/" && (request.method === "GET" || request.method === "HEAD")) {
+      if (request.method === "GET") {
+        await recordPageView(env.DB, "root", "/");
+      }
       return renderInjectedAsset(
         request,
         env,

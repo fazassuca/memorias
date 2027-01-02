@@ -1,0 +1,5 @@
+Contact: mailto:joao.faissal@gmail.com
+Contact: https://instagram.com/arquivopessoal.de
+Expires: 2028-01-01T00:00:00.000Z
+Preferred-Languages: pt-BR, en
+Canonical: https://arquivopessoal.de/.well-known/security.txt

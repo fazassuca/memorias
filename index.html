@@ -268,6 +268,16 @@
 
             <article class="showcase-card">
               <div class="showcase-frame">
+                <img src="demo-album.svg" alt="Exemplo de Álbum em formato de livro com exportação em PDF" loading="lazy" />
+              </div>
+              <div class="showcase-copy">
+                <h3>Álbum &amp; Exportação em PDF</h3>
+                <p>Transforma o seu arquivo em um livro editorial em ordem cronológica, com fotos e pequenos trechos de texto distribuídos em grid. Você pode folhear página por página e salvar em <strong>PDF pronto para impressão</strong>.</p>
+              </div>
+            </article>
+
+            <article class="showcase-card">
+              <div class="showcase-frame">
                 <img src="demo-map.svg" alt="Exemplo de mapa com pinos coloridos por década" loading="lazy" />
               </div>
               <div class="showcase-copy">
@@ -296,6 +306,43 @@
               </div>
             </article>
           </div>
+        </section>
+
+        <section class="about-changelog" aria-label="Atualizações recentes do site">
+          <div class="about-showcase-head">
+            <p class="about-label">Novidades &amp; mudanças</p>
+            <h2 class="about-section-title">Atualizações recentes do site</h2>
+          </div>
+          <ul class="changelog-list">
+            <li>
+              <span class="changelog-tag is-new">Novo</span>
+              <div><strong>Álbum em formato de livro + PDF:</strong> nova visualização cronológica em grid editorial com botão para salvar em PDF pronto para impressão.</div>
+            </li>
+            <li>
+              <span class="changelog-tag is-new">Novo</span>
+              <div><strong>Nuvem de Memórias:</strong> todas as memórias flutuando em camadas distintas de tamanho e profundidade com efeito paralaxe no mouse e no toque.</div>
+            </li>
+            <li>
+              <span class="changelog-tag is-new">Novo</span>
+              <div><strong>Editor mais intuitivo:</strong> upload por arrastar e soltar (drag-and-drop), reordenação visual do carrossel, múltiplos locais com autocomplete automático, renomear/excluir tags em todas as memórias e lista agrupada por ano.</div>
+            </li>
+            <li>
+              <span class="changelog-tag is-new">Novo</span>
+              <div><strong>Privacidade do dono:</strong> arquivos marcados como <em>Privado</em> agora podem ser visualizados normalmente pelo titular enquanto estiver logado no editor.</div>
+            </li>
+            <li>
+              <span class="changelog-tag is-fix">Ajuste</span>
+              <div><strong>Página inicial &amp; navegação:</strong> nova capa com animação <code>ORBIT.gif</code>, favicon oficial, transição de swipe no celular, botão flutuante do Editor, tom de voz pessoal e correção no clique da logo na raiz.</div>
+            </li>
+            <li>
+              <span class="changelog-tag is-removed">Removido</span>
+              <div><strong>Campos manuais simplificados:</strong> saíram a caixa de texto de caminhos de fotos e o campo manual de latitude/longitude (substituídos por drag-and-drop e busca automática de locais).</div>
+            </li>
+            <li>
+              <span class="changelog-tag is-fix">Segurança</span>
+              <div><strong>Proteção contra robôs e cadastros incompletos:</strong> Cloudflare Turnstile no formulário de criação, arquivo <code>security.txt</code> e contas que só são gravadas após confirmar o código por e-mail.</div>
+            </li>
+          </ul>
         </section>
 
         <footer class="about-bottom-cta">
@@ -470,7 +517,6 @@
           <button type="button" class="value-pill active" data-value="10">R$ 10</button>
           <button type="button" class="value-pill" data-value="25">R$ 25</button>
           <button type="button" class="value-pill" data-value="50">R$ 50</button>
-          <button type="button" class="value-pill" data-value="outro">Outro valor</button>
         </div>
         <div class="picpay-action-row">
           <button type="button" id="picpay-donate-btn" class="btn-next">Abrir link PicPay (R$ 10)</button>

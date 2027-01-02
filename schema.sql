@@ -70,3 +70,12 @@ CREATE TABLE IF NOT EXISTS pending_signups (
 );
 
 CREATE INDEX IF NOT EXISTS idx_pending_slug_email ON pending_signups(slug, email);
+
+CREATE TABLE IF NOT EXISTS page_views (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  scope TEXT NOT NULL,
+  item_key TEXT,
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_page_views_scope_time ON page_views(scope, created_at);

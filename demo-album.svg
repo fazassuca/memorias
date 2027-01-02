@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#FAF9F6"/>
+  <rect width="800" height="44" fill="#FAF9F6" stroke="#E2DED5"/>
+  <text x="24" y="28" font-family="Georgia, serif" font-size="18" fill="#1A1A1A">Arquivo de Ana Ribeiro</text>
+  <text x="645" y="27" font-family="sans-serif" font-size="10" letter-spacing="1.2" fill="#1A1A1A" text-decoration="underline">ÁLBUM</text>
+
+  <!-- Página do livro -->
+  <rect x="64" y="64" width="672" height="408" rx="10" fill="#FFFFFF" stroke="#E2DED5"/>
+  <text x="96" y="114" font-family="Georgia, serif" font-size="34" fill="#1A1A1A">2011</text>
+  <text x="704" y="102" text-anchor="end" font-family="Georgia, serif" font-size="22" fill="#1A1A1A">Caderno de Viagem</text>
+  <text x="704" y="118" text-anchor="end" font-family="sans-serif" font-size="9" letter-spacing="1" fill="#6E6A63">OURO PRETO</text>
+  <line x1="96" y1="130" x2="704" y2="130" stroke="#E2DED5"/>
+
+  <!-- Grid editorial com fotos e trechos -->
+  <rect x="96" y="150" width="246" height="162" fill="#EFECE6" stroke="#E2DED5"/>
+  <rect x="102" y="156" width="234" height="132" fill="#8C6D46"/>
+  <text x="104" y="303" font-family="sans-serif" font-size="8" fill="#6E6A63">[01]</text>
+
+  <text x="368" y="198" font-family="Georgia, serif" font-size="20" fill="#1A1A1A">“A chuva parou no meio</text>
+  <text x="368" y="222" font-family="Georgia, serif" font-size="20" fill="#1A1A1A">da ladeira e a cidade</text>
+  <text x="368" y="246" font-family="Georgia, serif" font-size="20" fill="#1A1A1A">ficou inteira prateada.”</text>
+  <line x1="358" y1="180" x2="358" y2="252" stroke="#1A1A1A" stroke-width="2"/>
+
+  <text x="96" y="346" font-family="sans-serif" font-size="11" fill="#2B2A27">A gente anotou o nome</text>
+  <text x="96" y="364" font-family="sans-serif" font-size="11" fill="#2B2A27">de cada esquina num</text>
+  <text x="96" y="382" font-family="sans-serif" font-size="11" fill="#2B2A27">caderno de bolso molhado.</text>
+
+  <rect x="292" y="328" width="196" height="104" fill="#EFECE6" stroke="#E2DED5"/>
+  <rect x="298" y="334" width="184" height="76" fill="#2F6655"/>
+  <text x="300" y="424" font-family="sans-serif" font-size="8" fill="#6E6A63">[02]</text>
+
+  <rect x="514" y="276" width="190" height="156" fill="#EFECE6" stroke="#E2DED5"/>
+  <rect x="520" y="282" width="178" height="128" fill="#A4533E"/>
+  <text x="522" y="424" font-family="sans-serif" font-size="8" fill="#6E6A63">[03]</text>
+
+  <line x1="96" y1="448" x2="704" y2="448" stroke="#E2DED5"/>
+  <text x="96" y="463" font-family="sans-serif" font-size="8.5" letter-spacing="1" fill="#6E6A63">ARQUIVO PESSOAL</text>
+  <text x="704" y="463" text-anchor="end" font-family="sans-serif" font-size="8.5" letter-spacing="1" fill="#6E6A63">04 / 12 · PDF A4</text>
+</svg>
